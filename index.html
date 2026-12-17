@@ -271,6 +271,24 @@ button:active {
   color: var(--small-text);
   font-size: 18px;
 }
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.slotname {
+  flex: 1;
+  font-size: 16px;
+}
+.slot button {
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--muted);
+  background: var(--small);
+  color: var(--small-text);
+  font-size: 14px;
+}
 .chip {
   padding: 10px 14px;
   border-radius: 16px;
@@ -365,16 +383,209 @@ body.brush [data-var] {
 body.clean .tabs,
 body.clean .midrow,
 body.clean .small,
-body.clean #abcPanel { display: none !important; }
+body.clean #abcPanel,
+body.clean #hNet { display: none !important; }
 body.clean #showCleanBtn { display: block; }
 .keys{flex-wrap:wrap;}
+#decRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+#btnDecrypt {
+  flex: 1;
+  padding: 14px;
+  font-size: 17px;
+  font-weight: bold;
+  border-radius: 14px;
+  border: 2px solid #2e8b57;
+  background: #3aa76d;
+  color: #ffffff;
+}
+#btnDecrypt:disabled {
+  background: #5c6b62;
+  border-color: #465448;
+  opacity: .85;
+}
+body.dark #btnDecrypt {
+  background: #2e6e4c;
+  border-color: #57c68a;
+}
+#decryptTimer {
+  font-size: 13px;
+  color: var(--muted);
+  min-width: 96px;
+  text-align: right;
+}
+#chatIn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--muted);
+  background: var(--small);
+  color: var(--text);
+  font-size: 16px;
+  box-sizing: border-box;
+}
+#admBox { margin-top: 14px; }
+#admPw {
+  width: 60%;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--muted);
+  background: var(--small);
+  color: var(--text);
+  font-size: 16px;
+}
+#chatWho {
+  margin-top: 8px;
+}
+.walistTitle {
+  font-weight: bold;
+  font-size: 18px;
+  margin: 10px 2px 4px;
+}
+.waItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  border-radius: 14px;
+  margin-top: 8px;
+  cursor: pointer;
+}
+.waAva {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #3aa76d;
+  color: #fff;
+  font-size: 20px;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+}
+body.dark .waAva {
+  background: #2e6e4c;
+}
+.waMain {
+  flex: 1;
+  min-width: 0;
+}
+.waName {
+  font-weight: bold;
+  font-size: 16px;
+}
+.waLast {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.waRight {
+  text-align: right;
+}
+.waOn {
+  font-size: 12px;
+  color: var(--muted);
+}
+.waOn.on {
+  color: #2e8b57;
+  font-weight: bold;
+}
+body.dark .waOn.on {
+  color: #57c68a;
+}
+.waHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  border-radius: 14px;
+  margin-bottom: 8px;
+}
+.waHeader button {
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 16px;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.waHeadMain {
+  flex: 1;
+  min-width: 0;
+}
+.waHeadName {
+  font-weight: bold;
+  font-size: 17px;
+}
+.waHeadStatus {
+  font-size: 12px;
+  color: var(--muted);
+}
+#chatHist {
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 10px;
+  margin-top: 10px;
+  max-height: 46vh;
+  overflow-y: auto;
+  font-size: 14px;
+}
+.chatMsg {
+  border: 1px solid var(--panel-border);
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin: 6px 0;
+}
+.chatMsg.mine {
+  border-style: dashed;
+}
+.chatWho2 {
+  font-size: 12px;
+  color: var(--muted);
+}
+.chatCode {
+  font-family: monospace;
+  font-size: 16px;
+  letter-spacing: 2px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.chatText {
+  font-size: 16px;
+  margin-top: 2px;
+}
+#jKeyBox, #jChatBox, #jBoardBox {
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 10px;
+  margin-top: 10px;
+  font-size: 14px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 46vh;
+  overflow-y: auto;
+}
 #helloOv {
  position: fixed; inset: 0; z-index: 1000;
  background: #52525c;
  display: flex; align-items: center; justify-content: center;
  cursor: pointer;
 }
-#helloTxt { color: #ffffff; font-size: 44px; font-weight: 600; }</style></head><body>
+#helloTxt { color: #ffffff; font-size: 44px; font-weight: 600; }
+</style></head><body>
 <div id="helloOv" onclick="this.remove()"><div style="text-align:center"><div id="helloTxt">Привет</div></div></div>
 <div class="tabs">
  <button class="tab active" id="tabKey" onclick="showTab('key')">Ключ</button>
@@ -397,55 +608,6 @@ body.clean #showCleanBtn { display: block; }
  <button id="btnClear" class="small" data-var="small" onclick="clearAll()">Очистить всё</button>
  <button class="small" id="abcBtn" data-var="small" onclick="toggleAbc()">Азбука Морзе ▾</button>
  <div id="abcPanel" style="display:none;margin-top:12px"></div>
-</div>
-<div id="chatTab" style="display:none">
- <p class="hint" id="hChat">Чаты — как в мессенджере: сверху список переписок, нажми на чат — откроется переписка. Имя меняется кнопкой «✎» в шапке чата, оба телефона видят одно имя. Каждое сообщение видно кодом точками и тире: «Расшифровать» открывает текст на минуту, потом прячет, и минуту нужно ждать до нового нажатия — таймер рядом покажет, сколько осталось. История хранится на плате. Ручной стук перебивает передачу.</p>
- <div id="chatListView">
-  <div class="walistTitle">Чаты</div>
-  <div id="waList"></div>
- </div>
- <div id="chatConv" style="display:none">
-  <div class="waHeader">
-   <button class="waback" onclick="chatBack()">←</button>
-   <div class="waHeadMain">
-    <div class="waHeadName" id="convName"></div>
-    <div class="waHeadStatus" id="convStatus"></div>
-   </div>
-   <button class="waEdit" onclick="renamePeer()">✎ Переименовать</button>
-  </div>
-  <div id="decRow">
-   <button id="btnDecrypt" onclick="doDecrypt()">🔓 Расшифровать</button>
-   <span id="decryptTimer"></span>
-  </div>
-  <p class="hint" id="chatPeerStatus"></p>
-  <div id="chatHist"></div>
-  <input type="text" id="chatIn" maxlength="60" placeholder="Текст до 60 символов">
-  <div class="btnrow">
-   <button id="btnChatSend" onclick="sendChat()">Передать</button>
-   <button id="btnChatStop" onclick="stopChat()">Замолчать</button>
-  </div>
-  <p class="hint">Или стучи пальцем: точка и тире идут на плату, «Пробел» ставит пробел, «Перевод» превращает застучанное в буквы в строке ввода:</p>
-  <div class="btnrow">
-   <button onclick="g('/dot')">• точка</button>
-   <button onclick="g('/dash')">— тире</button>
-   <button onclick="g('/addspace')">Пробел</button>
-   <button onclick="g('/back')">⌫ Стереть</button>
-   <button onclick="fingerTranslate()">Перевод</button>
-  </div>
-  <p class="hint" id="chatStatus"></p>
- </div>
-</div>
-<div id="earTab" style="display:none">
- <div class="panel" id="earStatus"><span class="hint">Ухо пока дремлет</span></div>
- <div class="small" style="padding:12px">
-  <div class="hint" style="margin-bottom:6px">Громкость стука</div>
-  <div style="height:18px;border-radius:10px;background:var(--bg);border:1px solid var(--muted);overflow:hidden">
-   <div id="earBar" style="height:100%;width:0%;background:#3aa76d;transition:width .1s"></div>
-  </div>
-  <div class="hint" id="earHit" style="margin-top:6px;opacity:0">Слышу стук!</div>
- </div>
- <button class="bigbtn" id="btnEar" onclick="toggleEar()">Слушать</button>
- <p class="hint">Постучи по коробочке: короткий стук — точка, длинный — тире. Буквы падают в расшифровку на «Ключе» и уходят собеседнику в чате. Пока пищалка играет, ухо молчит, чтобы не слышать саму себя.</p>
 </div>
 
 <div id="colorsTab" style="display:none">
@@ -470,8 +632,8 @@ body.clean #showCleanBtn { display: block; }
   <button id="s8" data-var="small" onclick="chooseSound('synth:ksilo')">Ксилофон</button>
   <button id="s9" data-var="small" onclick="chooseSound('synth:svistok')">Свисток</button>
   <button id="s10" data-var="small" onclick="chooseSound('synth:metro')">Метроном</button>
-  <button id="s11" data-var="small" onclick="chooseSound('keybeep')">Писк ключа</button>
  </div>
+  <button id="sKey" data-var="small" onclick="chooseSound('keybeep')">Писк ключа</button>
  <p class="hint" id="hRand">🎲 А это звуки для кнопки «⌗ ой, не туда нажалась» — нажми на любой, чтобы включить его в рандом или убрать:</p>
  <div id="randPool"></div>
 </div>
@@ -487,7 +649,7 @@ body.clean #showCleanBtn { display: block; }
  <textarea id="restoreTa" placeholder="Напечатай текст и нажми «Вставить»"></textarea>
  <button id="btnRestore" class="bigbtn" data-var="small" onclick="restoreText()">Вставить текст</button>
  <button id="btnResetColors" class="bigbtn" data-var="small" onclick="resetColors()">Сбросить цвета и рисунки</button>
- <p class="hint" id="hMem" style="margin-top:16px">Память: расшифровка сохраняется в память телефона. Кнопки ниже — если нужно вручную:</p>
+ <p class="hint" id="hMem" style="margin-top:16px">Память: расшифровка сама сохраняется в память телефона. Кнопки ниже — если нужно вручную:</p>
  <div class="midrow">
   <button id="btnSaveMem" data-var="small" onclick="saveMem()">Сохранить в память</button>
   <button id="btnLoadMem" data-var="small" onclick="loadMem()">Прочитать из памяти</button>
@@ -542,9 +704,127 @@ body.clean #showCleanBtn { display: block; }
 <div id="flashOv"></div>
 <button id="showCleanBtn" onclick="toggleClean()">☰ Показать всё</button>
 <div id="helpTab" style="display:none"><div id="helpList"></div></div>
+<p class="hint" id="hNet">Сеть: MorseKey, пароль morse1234, адрес http://192.168.4.68</p>
 <script>
 var logEl=document.getElementById('log'),txtEl=document.getElementById('txt');
 var last='',lastTxt='',lastRaw='';
+// ===== Морзе-движок: всё живёт в телефоне =====
+var DOT_MS=90,DASH_MS=270,LETTER_GAP=2000,WORD_GAP=6000;
+var pending='',codes='',text='',cursorPos=0,lastSym=0;
+var audioCtx=null;
+function getAC(){
+ if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+ if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
+ return audioCtx;
+}
+function keyTone(ms){
+ var ac=getAC();if(!ac)return;
+ try{
+  var o=ac.createOscillator(),gn=ac.createGain(),t=ac.currentTime;
+  o.type='square';o.frequency.value=700;
+  gn.gain.setValueAtTime(0.0001,t);
+  gn.gain.exponentialRampToValueAtTime(0.25,t+0.01);
+  gn.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
+  o.connect(gn);gn.connect(ac.destination);
+  o.start(t);o.stop(t+ms/1000+0.05);
+ }catch(e){}
+}
+var CODES32=['.-','-...','.--','--.','-..','.','...-','--..','..','.---','-.-','.-..','--','-.','---','.--.','.-.','...','-','..-','..-.','....','-.-.','---.','----','--.-','-..-','-.--','..-..','..--','.-.-','.-.-.'];
+var LETS32=['А','Б','В','Г','Д','Е','Ж','З','И','Й','К','Л','М','Н','О','П','Р','С','Т','У','Ф','Х','Ц','Ч','Ш','Щ','Ь','Ы','Э','Ю','Я','Ъ'];
+var MORSE_MAP={};
+for(var _i=0;_i<32;_i++)MORSE_MAP[CODES32[_i]]=LETS32[_i];
+MORSE_MAP['-----']='0';MORSE_MAP['.----']='1';MORSE_MAP['..---']='2';
+MORSE_MAP['...--']='3';MORSE_MAP['....-']='4';MORSE_MAP['.....']='5';
+MORSE_MAP['-....']='6';MORSE_MAP['--...']='7';MORSE_MAP['---..']='8';
+MORSE_MAP['----.']='9';MORSE_MAP['.-.-.-']='.';MORSE_MAP['..--..']=',';
+MORSE_MAP['-.-.--']='!';MORSE_MAP['-..-.']='/';MORSE_MAP['-....-']='-';
+MORSE_MAP['-.--.']='(';MORSE_MAP['-.--.-']=')';MORSE_MAP['.-..-.']='"';
+MORSE_MAP['---...']=':';MORSE_MAP['-.-.-.']=';';MORSE_MAP['-...-']='=';
+MORSE_MAP['.-.-.']='+';MORSE_MAP['.----.']="'";
+function decodeMorse(code){var ch=MORSE_MAP[code];return ch?ch:'?';}
+function applyTiming(m){
+ if(m==='1'){DOT_MS=120;DASH_MS=360;LETTER_GAP=2500;WORD_GAP=7000;}
+ else if(m==='3'){DOT_MS=65;DASH_MS=195;LETTER_GAP=1200;WORD_GAP=3500;}
+ else{DOT_MS=90;DASH_MS=270;LETTER_GAP=2000;WORD_GAP=6000;}
+}
+function addSymbol(sym){
+ if(lastSym!==0&&Date.now()-lastSym>LETTER_GAP)finishLetter();
+ if(pending.length<8)pending+=sym;
+ lastSym=Date.now();
+}
+function keySoundBeep(isDot){
+ var s=chosenSound();
+ if(s==='keybeep')keyTone(isDot?DOT_MS:DASH_MS);
+ else if(s.indexOf('synth:')===0)playSynth(s.slice(6));
+}
+function dot(){if(!painting()){keySoundBeep(true);addSymbol('.');render();}}
+function dash(){if(!painting()){keySoundBeep(false);addSymbol('-');render();}}
+function insertAtCursor(ch){
+ text=text.slice(0,cursorPos)+ch+text.slice(cursorPos);
+ cursorPos+=ch.length;
+ while(text.length>500){text=text.slice(1);if(cursorPos>0)cursorPos--;}
+}
+function finishLetter(){
+ if(!pending)return;
+ if(codes)codes+='|';
+ codes+=pending;
+ insertAtCursor(decodeMorse(pending));
+ pending='';
+ saveMemAuto();
+}
+function deleteBeforeCursor(){
+ if(cursorPos>0){
+  text=text.slice(0,cursorPos-1)+text.slice(cursorPos);
+  cursorPos--;
+  if(cursorPos===text.length&&codes){
+   var p=codes.lastIndexOf('|');
+   codes=(p<0)?'':codes.slice(0,p);
+  }
+  saveMemAuto();
+ }
+}
+function left(){finishLetter();if(cursorPos>0)cursorPos--;render();}
+function right(){finishLetter();if(cursorPos<text.length)cursorPos++;render();}
+function clearAll(){pending='';codes='';text='';cursorPos=0;saveMemAuto();render();}
+function saveMemAuto(){
+ try{localStorage.setItem('mk_mem',JSON.stringify({codes:codes,text:text,cursorPos:cursorPos}));}catch(e){}
+}
+function restoreMem(){
+ try{
+  var o=JSON.parse(localStorage.getItem('mk_mem')||'null');
+  if(o&&typeof o==='object'){
+   codes=typeof o.codes==='string'?o.codes:'';
+   text=typeof o.text==='string'?o.text:'';
+   cursorPos=parseInt(o.cursorPos,10);
+   if(isNaN(cursorPos)||cursorPos<0||cursorPos>text.length)cursorPos=text.length;
+   pending='';
+  }
+ }catch(e){}
+}
+function renderLog(){
+ var out='';
+ if(codes)out=codes.split('|').join(' ');
+ if(pending){
+  if(out)out+=' ';
+  for(var i=0;i<pending.length;i++)out+=(pending.charAt(i)==='.')?'·':'—';
+ }
+ return out;
+}
+function render(){
+ if(text.length<lastRaw.length)flyDiff(lastRaw,text);
+ lastRaw=text;
+ var shown=text.slice(0,cursorPos)+'▌'+text.slice(cursorPos);
+ logEl.textContent=renderLog()||'Здесь появится морзянка…';
+ txtEl.textContent=shown||'А здесь — расшифровка';
+}
+setInterval(function(){
+ if(pending===''&&lastSym!==0&&text.length>0&&cursorPos===text.length&&text.charAt(text.length-1)!==' '){
+  if(Date.now()-lastSym>=WORD_GAP){
+   text+=' ';cursorPos++;
+   saveMemAuto();render();
+  }
+ }
+},100);
 function applyTheme(t){
  document.body.classList.toggle('dark',t==='dark');
  var b=document.getElementById('themeBtn');
@@ -592,7 +872,7 @@ function flyDiff(oldT,newT){
   flyChar(ch,r.left+w,r.top+nl*lh+2);
  }
 }
-function curBack(){finishLetter();deleteBeforeCursor();randomSound();render();}
+function curBack(){deleteBeforeCursor();randomSound();}
 function toggleAbc(){
  var p=document.getElementById('abcPanel');
  if(!p)return;
@@ -631,21 +911,6 @@ function showTab(name){
  if(name==='help')renderHelp();
  renderAll();
 }
- if(MOVE_ON)setTimeout(function(){moveEls.forEach(ensureAllAbs);},0);
- ['key','chat','ear','colors','set','jlogs','help','wifi'].forEach(function(n){
-  document.getElementById(n+'Tab').style.display=(n===name)?'':'none';
- });
- document.getElementById('soundTab').style.display=(name==='set')?'':'none';
- ['Key','Chat','Ear','Col','Set','Jlogs','Help','Wifi'].forEach(function(n){
-  document.getElementById('tab'+n).classList.toggle('active',n.toLowerCase()===name);
- });
- if(name==='set'){renderSlots();renderRandPool();renderRand2();}
- if(name==='colors')renderColorList();
- if(name==='help')renderHelp();
- if(name==='jlogs')renderJlogs();
- if(name==='chat'){var cs=document.getElementById('chatStatus');if(cs)cs.textContent='';switchChatViews();chatWhoTick();renderChatHist();}
- renderAll();
-}
 var MORSE_LETTERS=[
  ['А','·−'],['Б','−···'],['В','·−−'],['Г','−−·'],['Д','−··'],
  ['Е','·'],['Ж','···−'],['З','−−··'],['И','··'],['Й','·−−−'],
@@ -653,18 +918,14 @@ var MORSE_LETTERS=[
  ['П','·−−·'],['Р','·−·'],['С','···'],['Т','−'],['У','··−'],
  ['Ф','··−·'],['Х','····'],['Ц','−·−·'],['Ч','−−−·'],['Ш','−−−−'],
  ['Щ','−−·−'],['Ь','−··−'],['Ы','−·−−'],['Э','··−··'],['Ю','··−−'],
- ['Я','·−·−'],['Ъ','·−·−·']];
+ ['Я','·−·−'],['Ъ','·−·−·']
+];
 var MORSE_DIGITS=[
  ['1','·−−−−'],['2','··−−−'],['3','···−−'],['4','····−'],['5','·····'],
  ['6','−····'],['7','−−···'],['8','−−−··'],['9','−−−−·'],['0','−−−−−']
 ];
 var MORSE_PUNCT=[
- [['.','·−·−·−'],[',','··−−··'],['!','−·−·−−'],['/','−··−·']],
- [['-','−····−'],['(','−·−−·'],[')','−·−−·−'],['"','·−··−·']],
- [[':','−−−···'],[';','−·−·−·'],['=','−···−'],['+','·−·−·']],
- [['\'','·−−−−·']]
-];
- ['.', '·−·−·−'], [',', '··−−··'], ['!', '−·−··−'], ['?', '··−−··'],
+ ['.', '·−·−·−'], [',', '··−−··'], ['!', '−·−··−'],
  ['/', '−··−·'], ['−', '−····−'], ['(', '−·−−·'], [')', '−·−−·−'],
  ['"', '·−···−·'], [':', '−−−···'], [';', '−·−·−·'], ['=', '−···−'],
  ['+', '·−·−·'], ["'", '·−−−−·']
@@ -1049,7 +1310,9 @@ function playSynth(name){
  }catch(e){}
 }
 var sndNames=['bibip','vzhuh','dzin','svist','bum','tuktuk','trevoga','ksilo','svistok','metro'];
+var randFilledCache=null;
 var lastRandomPick=null;
+var lastRand2Pick=null;
 function getRandCfg(){
  try{var o=JSON.parse(localStorage.getItem('mk_rand')||'{}');}catch(e){o=null;}
  if(!o||typeof o!=='object')o={};
@@ -1064,15 +1327,14 @@ function renderRandPool(){
  var html='';
  for(var j=0;j<names.length;j++){
   var on=cfg.synth.indexOf(names[j][0])>=0;
-  html+='<button class="chip'+(on?' on':'')+'" onclick="toggleRand(\'synth\',\''+names[j][0]+'\')">'+names[j][1]+'</button>';
+  html+='<button class="chip'+(on?' on':'')+'" onclick="toggleRand(\''+names[j][0]+'\')">'+names[j][1]+'</button>';
  }
  box.innerHTML=html;
 }
-function toggleRand(kind,val){
+function toggleRand(val){
  var cfg=getRandCfg();
- var arr=cfg.synth;
- var k=arr.indexOf(val);
- if(k>=0)arr.splice(k,1);else arr.push(val);
+ var k=cfg.synth.indexOf(val);
+ if(k>=0)cfg.synth.splice(k,1);else cfg.synth.push(val);
  setRandCfg(cfg);
  renderRandPool();
  var st=document.getElementById('soundStatus');
@@ -1080,25 +1342,25 @@ function toggleRand(kind,val){
 }
 function randomSound(){
  var cfg=getRandCfg();
- var all=sndNames;
+ var all=['bibip','vzhuh','dzin','svist','bum','tuktuk','trevoga','ksilo','svistok','metro'];
  var pool=[];
- all.forEach(function(n){if(cfg.synth.indexOf(n)>=0)pool.push(n);});
+ cfg.synth.forEach(function(n){if(all.indexOf(n)>=0)pool.push('synth:'+n);});
  if(!pool.length){
-  pool=all.slice();
+  all.forEach(function(n){pool.push('synth:'+n);});
   var st=document.getElementById('soundStatus');
   if(st)st.textContent='Ничего не выбрано — играю все встроенные.';
  }
  var pick=pool[Math.floor(Math.random()*pool.length)];
  if(pool.length>1){var tries=0;while(pick===lastRandomPick&&tries<20){pick=pool[Math.floor(Math.random()*pool.length)];tries++;}}
  lastRandomPick=pick;
- playSynth(pick);
+ playSynth(pick.slice(6));
 }
 function chosenSound(){return localStorage.getItem('morseSound')||'synth:bibip';}
 function chooseSound(s){
- try{localStorage.setItem('morseSound',s);}catch(e){}
+ localStorage.setItem('morseSound',s);
  updateSoundButtons();
- if(s==='keybeep')keyTone(DOT_MS);
- else if(s.indexOf('synth:')===0)playSynth(s.slice(6));
+ if(s.indexOf('synth:')===0)playSynth(s.slice(6));
+ else if(s==='keybeep')keyTone(DOT_MS);
 }
 function updateSoundButtons(){
  var cur=chosenSound();
@@ -1110,14 +1372,15 @@ function updateSoundButtons(){
   b.style.color=on?'var(--text)':'var(--muted)';
   b.style.fontWeight=on?'600':'400';
  }
- var bk=document.getElementById('s11');
- if(bk){var onk=(cur==='keybeep');bk.style.color=onk?'var(--text)':'var(--muted)';bk.style.fontWeight=onk?'600':'400';}
+ var k=document.getElementById('sKey');
+ if(k){var onk=(cur==='keybeep');
+  k.style.color=onk?'var(--text)':'var(--muted)';
+  k.style.fontWeight=onk?'600':'400';}
 }
 function setTiming(m){
- m=String(m);
- try{localStorage.setItem('morseTiming',m);}catch(e){}
- applyTiming(m);
- updateTimingButtons(m);
+ localStorage.setItem('morseTiming',String(m));
+ applyTiming(String(m));
+ updateTimingButtons(String(m));
 }
 function updateTimingButtons(m){
  if(m===undefined)m=localStorage.getItem('morseTiming')||'2';
@@ -1130,16 +1393,21 @@ function updateTimingButtons(m){
 function restoreText(){
  var v=document.getElementById('restoreTa').value;
  if(!v)return;
- text=v;cursorPos=v.length;pending='';
- saveMemAuto();render();
+ text=v;
+ cursorPos=text.length;
+ saveMemAuto();
+ render();
  document.getElementById('restoreTa').value='';
+ var st=document.getElementById('memStatus');
+ if(st)st.textContent='Вставила текст в расшифровку.';
 }
 function saveMem(){
  saveMemAuto();
  document.getElementById('memStatus').textContent='Сохранено в память телефона.';
 }
 function loadMem(){
- restoreMem();render();
+ restoreMem();
+ render();
  document.getElementById('memStatus').textContent='Прочитано из памяти телефона.';
 }
 var CLIPS={
@@ -1260,18 +1528,18 @@ function toggleClean(){
 function initAll(){
  loadPaintData();renderAll();
  renderColorList();
- applyTiming(localStorage.getItem('morseTiming')||'2');
- restoreMem();
  updateTimingButtons();updateSoundButtons();
  initWheel();
  applyKeyLook();
  if(localStorage.getItem('mk_clean')==='1')document.body.classList.add('clean');
+ applyTiming(localStorage.getItem('morseTiming')||'2');
+ restoreMem();
  render();
 }
 initAll();
 var MOVE_ON=false,moveEls=[];
 var bar=null,barSide='bottom';
-function moveIds(){return ['tabKey','tabCol','tabSet','tabHelp','log','txt','btnBack','btnLeft','btnRight','btnDot','btnDash','btnClear','abcBtn','abcPanel','soundStatus','hSynth','hRand','randPool','s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11','hPaintWhere','hPaintOr','colorList','colorSaved','hTiming','t1','t2','t3','hKeys','sizeR','shRound','shSquare','shOval','shTri','shPent','shHex','shOct','btnStretch','btnClean','hRestore','restoreTa','btnRestore','btnResetColors','hMem','btnSaveMem','btnLoadMem','memStatus','helpList'];}
+function moveIds(){return ['tabKey','tabChat','tabCol','tabSet','tabJlogs','tabHelp','log','txt','btnBack','btnLeft','btnRight','btnDot','btnDash','btnClear','abcBtn','abcPanel','soundStatus','slotList','hSynth','hSlotsHint','hRand','randPool','s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','hPaintWhere','hPaintOr','colorList','colorSaved','hTiming','t1','t2','t3','hKeys','sizeR','shRound','shSquare','shOval','shTri','shPent','shHex','shOct','btnStretch','btnClean','hRestore','restoreTa','btnRestore','btnResetColors','hMem','btnSaveMem','btnLoadMem','memStatus','hSimple','btnSimple','helpList','hNet','hChat','chatIn','btnChatSend','btnChatStop','chatStatus','jKeyBox','jChatBox'];}
 function collectMove(){moveEls=[];moveIds().forEach(function(id){var el=document.getElementById(id);if(el)moveEls.push(el);});}
 function docH(){return Math.max(document.documentElement.scrollHeight,window.innerHeight);}
 function clampXY(el,x,y){
