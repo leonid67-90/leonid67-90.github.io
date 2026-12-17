@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Ключ Морзе</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:sans-serif;text-align:center;margin:0;background:#1e2430;color:#fff}
+h1{margin:16px 0 8px}
+#dot{width:70vw;height:70vw;max-width:280px;max-height:280px;margin:10px auto;border-radius:50%;background:#2e7d32;display:flex;align-items:center;justify-content:center;font-size:36px;user-select:none;touch-action:manipulation;cursor:pointer}
+#dot:active{background:#43a047}
+#morse{min-height:1.4em;font-size:20px;letter-spacing:3px;color:#ffd54f}
+#out{min-height:1.4em;font-size:26px;word-break:break-all;padding:4px}
+button{margin:6px;padding:10px 16px;font-size:16px;border:0;border-radius:8px;background:#3f51b5;color:#fff}
+#tab{text-align:left;font-size:14px;white-space:pre-wrap;padding:0 12px}
+</style>
+</head>
+<body>
+<h1>Ключ Морзе</h1>
+<div id="morse"></div>
+<div id="out"></div>
+<div id="dot">НАЖМИ</div>
+<button onclick="clr()">Очистить</button>
+<button onclick="help()">Таблица</button>
+<pre id="tab" hidden>
+А .-    Б -...  В .--   Г --.   Д -..   Е .
+Ж ...-  З --..  И ..    Й .---  К -.-   Л .-..
+М --    Н -.    О ---   П .--.  Р .-.   С ...
+Т -     У ..-   Ф ..-.  Х ....  Ц -.-.  Ч ---.
+Ш ----  Щ --.-  Ы -.--  Ь -..-  Э ..-.. Ю ..--
+Я .-.-  1 .---- 2 ..--- 3 ...-- 4 ....- 5 .....
+6 -.... 7 --... 8 ---.. 9 ----. 0 -----
+</pre>
+<script>
+var C={".-":"А","-...":"Б",".--":"В","--.":"Г","-..":"Д",".":"Е","...-":"Ж","--..":"З","..":"И",".---":"Й","-.-":"К",".-..":"Л","--":"М","-.":"Н","---":"О",".--.":"П",".-.":"Р","...":"С","-":"Т","..-":"У","..-.":"Ф","....":"Х","-.-.":"Ц","---.":"Ч","----":"Ш","--.-":"Щ","-.--":"Ы","-..-":"Ь","..-..":"Э","..--":"Ю",".-.-":"Я",".----":"1","..---":"2","...--":"3","....-":"4",".....":"5","-....":"6","--...":"7","---..":"8","----.":"9","-----":"0"};
+var dot="",seq="",start=null,tone=null,ctx=null,timer=null;
+function beep(on){
+  ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+  if(on){tone=ctx.createOscillator();tone.frequency.value=600;tone.connect(ctx.destination);tone.start()}
+  else if(tone){tone.stop();tone=null}
+}
+function down(e){
+  e.preventDefault();
+  if(start!==null)return;
+  start=Date.now();beep(true);clearTimeout(timer);
+}
+function up(e){
+  e.preventDefault();
+  if(start===null)return;
+  beep(false);
+  var d=Date.now()-start;start=null;
+  dot+=(d<200)?".":"-";show();
+  timer=setTimeout(function(){
+    if(C[dot])seq+=C[dot];else seq+="?";
+    dot="";show();
+  },800);
+}
+function show(){
+  document.getElementById("morse").textContent=dot;
+  document.getElementById("out").textContent=seq;
+}
+function clr(){dot="";seq="";clearTimeout(timer);show()}
+function help(){document.getElementById("tab").hidden=!document.getElementById("tab").hidden}
+var D=document.getElementById("dot");
+D.addEventListener("mousedown",down);D.addEventListener("mouseup",up);
+D.addEventListener("touchstart",down,{passive:false});
+D.addEventListener("touchend",up,{passive:false});
+document.addEventListener("keydown",function(e){if(e.repeat)return;down(e)});
+document.addEventListener("keyup",function(e){up(e)});
+</script>
+</body>
+</html>
