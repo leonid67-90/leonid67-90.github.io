@@ -1,0 +1,1523 @@
+
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Морзе-ключ — свой ключ</title>
+<style>
+:root {
+  --bg: #eef0f4;
+  --panel: #ffffff;
+  --text: #1c1c22;
+  --muted: #6f6f7a;
+  --btn: #ffffff;
+  --btn-text: #111111;
+  --btn-border: #c9ccd6;
+  --panel-border: #dfe2ea;
+  --small: #e4e6ec;
+  --small-text: #55565f;
+  --glow: rgba(130, 150, 255, 0.45);
+}
+body.dark {
+  --bg: #0f0f13;
+  --panel: #1a1a22;
+  --text: #f2f2f2;
+  --muted: #9a9aa5;
+  --btn: #ffffff;
+  --btn-text: #111111;
+  --btn-border: transparent;
+  --panel-border: transparent;
+  --small: #1a1a22;
+  --small-text: #9a9aa5;
+}
+body {
+  font-family: sans-serif;
+  color: var(--text);
+  margin: 0;
+  padding: 16px;
+  padding-bottom: 64px;
+  background: var(--bg);
+}
+.topbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--bg);
+  border-top: 1px solid var(--panel-border);
+  z-index: 20;
+}
+.topbar h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.topbar button {
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--muted);
+  background: var(--small);
+  color: var(--small-text);
+  font-size: 16px;
+}
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.tab {
+  flex: 1;
+  min-width: 58px;
+  padding: 10px 2px;
+  border-radius: 12px;
+  border: 1px solid var(--muted);
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+}
+.tab.active {
+  background: var(--panel);
+  color: var(--text);
+}
+.panel {
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  border-radius: 14px;
+  padding: 12px;
+  min-height: 70px;
+  font-size: 22px;
+  letter-spacing: 2px;
+  font-family: monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+#txt {
+  margin-top: 12px;
+  font-family: sans-serif;
+  letter-spacing: 0;
+}
+.hint {
+  color: var(--muted);
+  font-size: 14px;
+}
+.keys {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin: 24px 0;
+}
+.keys button {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  font-size: 38px;
+  border: 1px solid var(--btn-border);
+  background: var(--btn);
+  color: var(--btn-text);
+}
+button:active {
+  transform: scale(.94);
+}
+.small {
+  width: 100%;
+  padding: 14px;
+  border-radius: 20px;
+  border: 1px solid var(--muted);
+  background: var(--small);
+  color: var(--small-text);
+  margin-top: 10px;
+}
+.midrow {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.midrow button {
+  flex: 1;
+  padding: 12px 4px;
+  border-radius: 16px;
+  border: 1px solid var(--muted);
+  background: var(--small);
+  color: var(--small-text);
+  font-size: 17px;
+}
+#wheelOv {
+  position: fixed;
+  inset: 0;
+  z-index: 98;
+  display: none;
+  background: rgba(0, 0, 0, 0.55);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#wheelBox {
+  background: var(--panel);
+  border-radius: 16px;
+  padding: 14px;
+  max-width: 360px;
+  width: 100%;
+  color: var(--text);
+}
+#wheelBox h3 {
+  margin: 2px 0 8px;
+  font-size: 17px;
+  text-align: center;
+}
+#sizeOv {
+  position: fixed;
+  inset: 0;
+  z-index: 97;
+  display: none;
+  background: rgba(0, 0, 0, 0.55);
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#sizeBox {
+  background: var(--panel);
+  border-radius: 16px;
+  padding: 14px;
+  max-width: 360px;
+  max-height: 80vh;
+  overflow-y: auto;
+  width: 100%;
+  color: var(--text);
+}
+#sizeBox h3 {
+  margin: 2px 0 8px;
+  font-size: 17px;
+  text-align: center;
+}
+#wheelCanvas {
+  display: block;
+  margin: 6px auto;
+  border-radius: 50%;
+  touch-action: none;
+  max-width: 100%;
+}
+.sliders label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--muted);
+  margin: 6px 0;
+}
+.sliders input[type=range] {
+  flex: 1;
+}
+#colorPreview {
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  margin: 8px 0;
+}
+.btnrow {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.btnrow button {
+  flex: 1;
+  min-width: 76px;
+  padding: 12px 4px;
+  border-radius: 16px;
+  border: 1px solid var(--muted);
+  background: var(--small);
+  color: var(--small-text);
+  font-size: 13px;
+}
+.colrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+}
+.colname {
+  flex: 1;
+  font-size: 16px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid var(--muted);
+}
+.colrow.sel .colname {
+  border-color: var(--text);
+  color: var(--text);
+}
+.colpick {
+  width: 52px;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  background: none;
+}
+.bigbtn {
+  display: block;
+  width: 100%;
+  padding: 18px;
+  margin-top: 10px;
+  border-radius: 20px;
+  border: 1px solid var(--muted);
+  background: var(--small);
+  color: var(--small-text);
+  font-size: 18px;
+}
+.chip {
+  padding: 10px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--muted);
+  background: var(--small);
+  color: var(--small-text);
+  font-size: 15px;
+  margin: 4px;
+}
+.chip.on {
+  border-color: var(--text);
+  color: var(--text);
+  font-weight: 600;
+}
+#flashOv {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  display: none;
+}
+#restoreTa {
+  width: 100%;
+  min-height: 70px;
+  border-radius: 12px;
+  border: 1px solid var(--muted);
+  background: var(--small);
+  color: var(--text);
+  padding: 10px;
+  font-size: 15px;
+  box-sizing: border-box;
+}
+.hgrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+}
+.hrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--muted);
+}
+.hl {
+  font-size: 20px;
+  min-width: 28px;
+}
+.hc {
+  font-family: monospace;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+.hsec {
+  margin-top: 16px;
+}
+body.brush {
+  user-select: none;
+  -webkit-user-select: none;
+}
+body.brush [data-var] {
+  outline: 2px dashed var(--glow);
+  outline-offset: -2px;
+}
+.movable-on {
+  outline: 2px dashed var(--glow);
+  outline-offset: 2px;
+  cursor: move;
+  touch-action: none;
+  z-index: 5;
+}
+#appBar.mv {
+  outline: 2px dashed var(--glow);
+  outline-offset: -2px;
+  touch-action: none;
+}
+#showCleanBtn {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 40;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--muted);
+  background: var(--small);
+  color: var(--small-text);
+  font-size: 14px;
+  display: none;
+}
+body.clean .tabs,
+body.clean .midrow,
+body.clean .small,
+body.clean #abcPanel { display: none !important; }
+body.clean #showCleanBtn { display: block; }
+.keys{flex-wrap:wrap;}
+#helloOv {
+ position: fixed; inset: 0; z-index: 1000;
+ background: #52525c;
+ display: flex; align-items: center; justify-content: center;
+ cursor: pointer;
+}
+#helloTxt { color: #ffffff; font-size: 44px; font-weight: 600; }</style></head><body>
+<div id="helloOv" onclick="this.remove()"><div style="text-align:center"><div id="helloTxt">Привет</div></div></div>
+<div class="tabs">
+ <button class="tab active" id="tabKey" onclick="showTab('key')">Ключ</button>
+ <button class="tab" id="tabCol" onclick="showTab('colors')">Цвета</button>
+ <button class="tab" id="tabSet" onclick="showTab('set')">Ещё</button>
+ <button class="tab" id="tabHelp" onclick="showTab('help')">Справка</button>
+</div>
+<div id="keyTab">
+ <div id="log" class="panel" data-var="panel"><span class="hint">Здесь появится морзянка…</span></div>
+ <div id="txt" class="panel" data-var="panel"><span class="hint">А здесь — расшифровка</span></div>
+ <div class="midrow">
+  <button id="btnBack" data-var="small" onclick="curBack()">⌫ ой, не туда нажалась</button>
+  <button id="btnLeft" data-var="small" onclick="left()">←</button>
+  <button id="btnRight" data-var="small" onclick="right()">→</button>
+ </div>
+ <div class="keys">
+  <button id="btnDot" data-var="btn" onclick="dot()">&middot;</button>
+  <button id="btnDash" data-var="btn" onclick="dash()">&mdash;</button>
+ </div>
+ <button id="btnClear" class="small" data-var="small" onclick="clearAll()">Очистить всё</button>
+ <button class="small" id="abcBtn" data-var="small" onclick="toggleAbc()">Азбука Морзе ▾</button>
+ <div id="abcPanel" style="display:none;margin-top:12px"></div>
+</div>
+<div id="chatTab" style="display:none">
+ <p class="hint" id="hChat">Чаты — как в мессенджере: сверху список переписок, нажми на чат — откроется переписка. Имя меняется кнопкой «✎» в шапке чата, оба телефона видят одно имя. Каждое сообщение видно кодом точками и тире: «Расшифровать» открывает текст на минуту, потом прячет, и минуту нужно ждать до нового нажатия — таймер рядом покажет, сколько осталось. История хранится на плате. Ручной стук перебивает передачу.</p>
+ <div id="chatListView">
+  <div class="walistTitle">Чаты</div>
+  <div id="waList"></div>
+ </div>
+ <div id="chatConv" style="display:none">
+  <div class="waHeader">
+   <button class="waback" onclick="chatBack()">←</button>
+   <div class="waHeadMain">
+    <div class="waHeadName" id="convName"></div>
+    <div class="waHeadStatus" id="convStatus"></div>
+   </div>
+   <button class="waEdit" onclick="renamePeer()">✎ Переименовать</button>
+  </div>
+  <div id="decRow">
+   <button id="btnDecrypt" onclick="doDecrypt()">🔓 Расшифровать</button>
+   <span id="decryptTimer"></span>
+  </div>
+  <p class="hint" id="chatPeerStatus"></p>
+  <div id="chatHist"></div>
+  <input type="text" id="chatIn" maxlength="60" placeholder="Текст до 60 символов">
+  <div class="btnrow">
+   <button id="btnChatSend" onclick="sendChat()">Передать</button>
+   <button id="btnChatStop" onclick="stopChat()">Замолчать</button>
+  </div>
+  <p class="hint">Или стучи пальцем: точка и тире идут на плату, «Пробел» ставит пробел, «Перевод» превращает застучанное в буквы в строке ввода:</p>
+  <div class="btnrow">
+   <button onclick="g('/dot')">• точка</button>
+   <button onclick="g('/dash')">— тире</button>
+   <button onclick="g('/addspace')">Пробел</button>
+   <button onclick="g('/back')">⌫ Стереть</button>
+   <button onclick="fingerTranslate()">Перевод</button>
+  </div>
+  <p class="hint" id="chatStatus"></p>
+ </div>
+</div>
+<div id="earTab" style="display:none">
+ <div class="panel" id="earStatus"><span class="hint">Ухо пока дремлет</span></div>
+ <div class="small" style="padding:12px">
+  <div class="hint" style="margin-bottom:6px">Громкость стука</div>
+  <div style="height:18px;border-radius:10px;background:var(--bg);border:1px solid var(--muted);overflow:hidden">
+   <div id="earBar" style="height:100%;width:0%;background:#3aa76d;transition:width .1s"></div>
+  </div>
+  <div class="hint" id="earHit" style="margin-top:6px;opacity:0">Слышу стук!</div>
+ </div>
+ <button class="bigbtn" id="btnEar" onclick="toggleEar()">Слушать</button>
+ <p class="hint">Постучи по коробочке: короткий стук — точка, длинный — тире. Буквы падают в расшифровку на «Ключе» и уходят собеседнику в чате. Пока пищалка играет, ухо молчит, чтобы не слышать саму себя.</p>
+</div>
+
+<div id="colorsTab" style="display:none">
+ <p class="hint" id="hPaintWhere">Кисточка теперь в правом верхнем углу — кнопка 🎨 в верхней панели. Нажми на неё — откроется круг цвета. Выбери цвет, включи «Кисточку» и рисуй пальцем
+ прямо по кнопкам и панелям. Короткий тап кисточкой ставит точку. «Заливка» красит элемент
+ целиком одним тапом. «Стереть» убирает рисунки и заливки. Рисунок сохраняется в памяти телефона.</p>
+ <p class="hint" id="hPaintOr">Или покрась элементы страницы целиком:</p>
+ <div id="colorList"></div>
+ <p class="hint" id="colorSaved"></p>
+</div>
+<div id="soundTab" style="display:none">
+ <p class="hint" id="soundStatus"></p>
+ <p class="hint" id="hSynth">Синтезированные звуки — выбери, какой звучит при касании:</p>
+ <div class="btnrow">
+  <button id="s1" data-var="small" onclick="chooseSound('synth:bibip')">Би-бип</button>
+  <button id="s2" data-var="small" onclick="chooseSound('synth:vzhuh')">Вжух</button>
+  <button id="s3" data-var="small" onclick="chooseSound('synth:dzin')">Дзынь</button>
+  <button id="s4" data-var="small" onclick="chooseSound('synth:svist')">Свист</button>
+  <button id="s5" data-var="small" onclick="chooseSound('synth:bum')">Бум</button>
+  <button id="s6" data-var="small" onclick="chooseSound('synth:tuktuk')">Тук-тук</button>
+  <button id="s7" data-var="small" onclick="chooseSound('synth:trevoga')">Тревога</button>
+  <button id="s8" data-var="small" onclick="chooseSound('synth:ksilo')">Ксилофон</button>
+  <button id="s9" data-var="small" onclick="chooseSound('synth:svistok')">Свисток</button>
+  <button id="s10" data-var="small" onclick="chooseSound('synth:metro')">Метроном</button>
+  <button id="s11" data-var="small" onclick="chooseSound('keybeep')">Писк ключа</button>
+ </div>
+ <p class="hint" id="hRand">🎲 А это звуки для кнопки «⌗ ой, не туда нажалась» — нажми на любой, чтобы включить его в рандом или убрать:</p>
+ <div id="randPool"></div>
+</div>
+<div id="setTab" style="display:none">
+ <p class="hint" id="hTiming">Темп ключа — сколько держится точка и паузы между буквами:</p>
+ <div class="midrow">
+  <button id="t1" data-var="small" onclick="setTiming(1)">Медленно</button>
+  <button id="t2" data-var="small" onclick="setTiming(2)">Обычно</button>
+  <button id="t3" data-var="small" onclick="setTiming(3)">Быстро</button>
+ </div>
+ <p class="hint" id="hRestore" style="margin-top:16px">Вставить готовый текст в расшифровку
+ (например, чтобы показать сообщение):</p>
+ <textarea id="restoreTa" placeholder="Напечатай текст и нажми «Вставить»"></textarea>
+ <button id="btnRestore" class="bigbtn" data-var="small" onclick="restoreText()">Вставить текст</button>
+ <button id="btnResetColors" class="bigbtn" data-var="small" onclick="resetColors()">Сбросить цвета и рисунки</button>
+ <p class="hint" id="hMem" style="margin-top:16px">Память: расшифровка сохраняется в память телефона. Кнопки ниже — если нужно вручную:</p>
+ <div class="midrow">
+  <button id="btnSaveMem" data-var="small" onclick="saveMem()">Сохранить в память</button>
+  <button id="btnLoadMem" data-var="small" onclick="loadMem()">Прочитать из памяти</button>
+ </div>
+ <p class="hint" id="memStatus"></p>
+</div>
+<div id="wheelOv" onclick="if(event.target===this)closeWheel()">
+ <div id="wheelBox">
+  <h3>Круг цвета</h3>
+  <canvas id="wheelCanvas" width="240" height="240"></canvas>
+  <div class="sliders">
+   <label>Насыщенность <input type="range" id="satR" min="0" max="100" value="100"
+    oninput="updatePreview()"></label>
+   <label>От чёрного к белому <input type="range" id="valR" min="0" max="100" value="85"
+    oninput="updatePreview()"></label>
+   <label>Толщина кисточки <input type="range" id="thickR" min="4" max="60" value="18"
+    oninput="updateThickness()"></label>
+  </div>
+  <div id="colorPreview"><span id="colorHex"></span></div>
+  <div class="btnrow">
+   <button id="brushBtn" onclick="toggleBrush()">Кисточка: выкл</button>
+   <button id="fillBtn" onclick="toggleFill()">Заливка: выкл</button>
+   <button onclick="erasePaint()">Стереть</button>
+   <button onclick="closeWheel()">Готово</button>
+  </div>
+ </div>
+</div>
+<div id="sizeOv" onclick="if(event.target===this)closeSizeMenu()">
+ <div id="sizeBox">
+  <h3>Кнопки ключа</h3>
+ <p class="hint" id="hKeys" style="margin-top:16px">Размер и форма кнопок ключа: двигай ползунок, выбирай форму или включи
+ «Растянуть пальцем» и тяни кнопку — ширину и высоту можно менять по отдельности. Настройки запомнятся:</p>
+ <div class="sliders">
+  <label>Размер кнопок <input type="range" id="sizeR" min="70" max="220" value="110"
+   oninput="keySizeChange(this.value)"></label>
+ </div>
+ <div class="btnrow">
+  <button id="shRound" onclick="keyShapeSet('round')">Круглые</button>
+  <button id="shSquare" onclick="keyShapeSet('square')">Квадратные</button>
+  <button id="shOval" onclick="keyShapeSet('oval')">Овальные</button>
+  <button id="shTri" onclick="keyShapeSet('tri')">Треугольник</button>
+  <button id="shPent" onclick="keyShapeSet('pent')">Пятиугольник</button>
+  <button id="shHex" onclick="keyShapeSet('hex')">Шестиугольник</button>
+  <button id="shOct" onclick="keyShapeSet('oct')">Восьмиугольник</button>
+ </div>
+ <button id="btnStretch" class="bigbtn" onclick="toggleStretch()">Растянуть пальцем: выкл</button>
+ <button id="btnClean" class="bigbtn" data-var="small" onclick="toggleClean()">Спрятать лишнее</button>
+  <button id="btnRestoreKeys" class="bigbtn" onclick="restoreKeys()">Вернуть кнопки</button>
+  <div class="btnrow"><button onclick="closeSizeMenu()">Готово</button></div>
+ </div>
+</div>
+<div id="flashOv"></div>
+<button id="showCleanBtn" onclick="toggleClean()">☰ Показать всё</button>
+<div id="helpTab" style="display:none"><div id="helpList"></div></div>
+<script>
+var logEl=document.getElementById('log'),txtEl=document.getElementById('txt');
+var last='',lastTxt='',lastRaw='';
+function applyTheme(t){
+ document.body.classList.toggle('dark',t==='dark');
+ var b=document.getElementById('themeBtn');
+ if(b)b.textContent=t==='dark'?'☀️':'🌙';
+}
+function toggleTheme(){
+ var t=document.body.classList.contains('dark')?'light':'dark';
+ try{localStorage.setItem('mk_theme',t);}catch(e){}
+ applyTheme(t);
+}
+applyTheme(localStorage.getItem('mk_theme')||'light');
+function painting(){return brushMode||fillMode;}
+function flyChar(ch,x,y){
+ var s=document.createElement('span');
+ s.textContent=ch;
+ var cs=getComputedStyle(txtEl);
+ s.style.cssText='position:fixed;z-index:9999;pointer-events:none;font-family:'+cs.fontFamily+';font-size:'+cs.fontSize+';font-weight:'+cs.fontWeight+';color:'+cs.color+';left:0;top:0;will-change:transform,opacity;';
+ s.style.transform='translate('+x+'px,'+y+'px)';
+ document.body.appendChild(s);
+ if(!s.animate){s.remove();return;}
+ var dx=140+Math.random()*260,dy=-(y+80+Math.random()*120);
+ s.animate([
+  {transform:'translate('+x+'px,'+y+'px) rotate(0deg) scale(1)',opacity:1},
+  {transform:'translate('+(x+dx)+'px,'+(y+dy)+'px) rotate('+(Math.round(Math.random()*720)-360)+'deg) scale(0.4)',opacity:0}
+ ],{duration:1500,easing:'cubic-bezier(.3,.7,.4,1)'}).onfinish=function(){s.remove();};
+}
+function flyDiff(oldT,newT){
+ if(!oldT||oldT===newT)return;
+ var p=0;while(p<oldT.length&&p<newT.length&&oldT.charAt(p)===newT.charAt(p))p++;
+ var s=0;while(s<oldT.length-p&&s<newT.length-p&&oldT.charAt(oldT.length-1-s)===newT.charAt(newT.length-1-s))s++;
+ var removed=oldT.slice(p,oldT.length-s);
+ if(!removed||removed.length>12)return;
+ if(newT!==oldT.slice(0,p)+oldT.slice(oldT.length-s))return;
+ var cs=getComputedStyle(txtEl),fs=parseFloat(cs.fontSize)||20,lh=parseFloat(cs.lineHeight)||fs*1.4;
+ var r=txtEl.getBoundingClientRect();
+ var meas=document.createElement('canvas').getContext('2d');
+ meas.font=cs.fontWeight+' '+cs.fontSize+' '+cs.fontFamily;
+ for(var i=0;i<removed.length;i++){
+  var ch=removed.charAt(i);
+  if(ch===' ')continue;
+  var pre=oldT.slice(0,p+i);
+  var nl=(pre.match(/\n/g)||[]).length;
+  var lastLn=pre.slice(pre.lastIndexOf('\n')+1);
+  var w=meas.measureText(lastLn).width;
+  flyChar(ch,r.left+w,r.top+nl*lh+2);
+ }
+}
+function curBack(){finishLetter();deleteBeforeCursor();randomSound();render();}
+function toggleAbc(){
+ var p=document.getElementById('abcPanel');
+ if(!p)return;
+ var open=(p.style.display==='none');
+ p.style.display=open?'':'none';
+ document.getElementById('abcBtn').textContent='Азбука Морзе '+(open?'\u25B4':'\u25BE');
+ if(open&&!p.dataset.done){
+  p.dataset.done='1';
+  var html='<div class="hsec hint">Буквы</div><div class="hgrid">';
+  html+=MORSE_LETTERS.map(function(x){
+   return '<div class="hrow"><span class="hl">'+x[0]+'</span><span class="hc">'+x[1]+'</span></div>';
+  }).join('');
+  html+='</div><div class="hsec hint">Цифры</div><div class="hgrid">';
+  html+=MORSE_DIGITS.map(function(x){
+   return '<div class="hrow"><span class="hl">'+x[0]+'</span><span class="hc">'+x[1]+'</span></div>';
+  }).join('');
+  html+='</div><div class="hsec hint">Знаки</div><div class="hgrid">';
+  html+=MORSE_PUNCT.map(function(x){
+   return '<div class="hrow"><span class="hl">'+x[0]+'</span><span class="hc">'+x[1]+'</span></div>';
+  }).join('');
+  html+='</div><p class="hint">Точка — короткий сигнал, тире — длинный, в три раза длиннее точки.</p>';
+  p.innerHTML=html;
+ }
+}
+function showTab(name){
+ if(MOVE_ON)setTimeout(function(){moveEls.forEach(ensureAllAbs);},0);
+ ['key','colors','set','help'].forEach(function(n){
+  document.getElementById(n+'Tab').style.display=(n===name)?'':'none';
+ });
+ document.getElementById('soundTab').style.display=(name==='set')?'':'none';
+ ['Key','Col','Set','Help'].forEach(function(n){
+  document.getElementById('tab'+n).classList.toggle('active',n.toLowerCase()===name);
+ });
+ if(name==='set')renderRandPool();
+ if(name==='colors')renderColorList();
+ if(name==='help')renderHelp();
+ renderAll();
+}
+ if(MOVE_ON)setTimeout(function(){moveEls.forEach(ensureAllAbs);},0);
+ ['key','chat','ear','colors','set','jlogs','help','wifi'].forEach(function(n){
+  document.getElementById(n+'Tab').style.display=(n===name)?'':'none';
+ });
+ document.getElementById('soundTab').style.display=(name==='set')?'':'none';
+ ['Key','Chat','Ear','Col','Set','Jlogs','Help','Wifi'].forEach(function(n){
+  document.getElementById('tab'+n).classList.toggle('active',n.toLowerCase()===name);
+ });
+ if(name==='set'){renderSlots();renderRandPool();renderRand2();}
+ if(name==='colors')renderColorList();
+ if(name==='help')renderHelp();
+ if(name==='jlogs')renderJlogs();
+ if(name==='chat'){var cs=document.getElementById('chatStatus');if(cs)cs.textContent='';switchChatViews();chatWhoTick();renderChatHist();}
+ renderAll();
+}
+var MORSE_LETTERS=[
+ ['А','·−'],['Б','−···'],['В','·−−'],['Г','−−·'],['Д','−··'],
+ ['Е','·'],['Ж','···−'],['З','−−··'],['И','··'],['Й','·−−−'],
+ ['К','−·−'],['Л','·−··'],['М','−−'],['Н','−·'],['О','−−−'],
+ ['П','·−−·'],['Р','·−·'],['С','···'],['Т','−'],['У','··−'],
+ ['Ф','··−·'],['Х','····'],['Ц','−·−·'],['Ч','−−−·'],['Ш','−−−−'],
+ ['Щ','−−·−'],['Ь','−··−'],['Ы','−·−−'],['Э','··−··'],['Ю','··−−'],
+ ['Я','·−·−'],['Ъ','·−·−·']];
+var MORSE_DIGITS=[
+ ['1','·−−−−'],['2','··−−−'],['3','···−−'],['4','····−'],['5','·····'],
+ ['6','−····'],['7','−−···'],['8','−−−··'],['9','−−−−·'],['0','−−−−−']
+];
+var MORSE_PUNCT=[
+ [['.','·−·−·−'],[',','··−−··'],['!','−·−·−−'],['/','−··−·']],
+ [['-','−····−'],['(','−·−−·'],[')','−·−−·−'],['"','·−··−·']],
+ [[':','−−−···'],[';','−·−·−·'],['=','−···−'],['+','·−·−·']],
+ [['\'','·−−−−·']]
+];
+ ['.', '·−·−·−'], [',', '··−−··'], ['!', '−·−··−'], ['?', '··−−··'],
+ ['/', '−··−·'], ['−', '−····−'], ['(', '−·−−·'], [')', '−·−−·−'],
+ ['"', '·−···−·'], [':', '−−−···'], [';', '−·−·−·'], ['=', '−···−'],
+ ['+', '·−·−·'], ["'", '·−−−−·']
+];
+function renderHelp(){
+ var box=document.getElementById('helpList');
+ if(!box||box.dataset.done)return;
+ box.dataset.done='1';
+ var html='<div class="hsec hint">Буквы</div><div class="hgrid">';
+ html+=MORSE_LETTERS.map(function(x){
+  return '<div class="hrow"><span class="hl">'+x[0]+'</span><span class="hc">'+x[1]+'</span></div>';
+ }).join('');
+ html+='</div><div class="hsec hint">Цифры</div><div class="hgrid">';
+ html+=MORSE_DIGITS.map(function(x){
+  return '<div class="hrow"><span class="hl">'+x[0]+'</span><span class="hc">'+x[1]+'</span></div>';
+ }).join('');
+ html+='</div><div class="hsec hint">Знаки</div><div class="hgrid">';
+ html+=MORSE_PUNCT.map(function(x){
+  return '<div class="hrow"><span class="hl">'+x[0]+'</span><span class="hc">'+x[1]+'</span></div>';
+ }).join('');
+ html+='</div><p class="hint">Точка — короткий сигнал, тире — длинный, в три раза длиннее точки.</p>';
+ box.innerHTML=html;
+}
+var brushMode=false,fillMode=false,brushColor='#ff8800',brushThick=18,hue=210,dragging=false;
+var strokes={},fills={},curStroke=null,curEl=null,stMove=0,lastX=0,lastY=0,rafPending=false;
+var STROKES_KEY='mkStrokes',FILLS_KEY='mkFills',MAX_STROKES=60,MAX_PTS=400;
+var SKIP_SEL='#wheelOv,#flashOv,.topbar,.tabs,input,label,textarea';
+function els(){return document.querySelectorAll('[data-var]');}
+function getPid(el){
+ if(!el.dataset.pid){var all=els();
+  for(var i=0;i<all.length;i++)if(all[i]===el){el.dataset.pid='p'+i;break;}}
+ return el.dataset.pid||null;
+}
+function loadPaintData(){
+ try{var o=JSON.parse(localStorage.getItem(STROKES_KEY)||'{}');
+  strokes=(o&&typeof o==='object')?o:{};}catch(e){strokes={};}
+ try{var o=JSON.parse(localStorage.getItem(FILLS_KEY)||'{}');
+  fills=(o&&typeof o==='object')?o:{};}catch(e){fills={};}
+}
+function savePaintData(){
+ try{localStorage.setItem(STROKES_KEY,JSON.stringify(strokes));}catch(e){}
+ try{localStorage.setItem(FILLS_KEY,JSON.stringify(fills));}catch(e){}
+}
+function shapeCtx(cv,el){
+ var r=el.getBoundingClientRect();
+ var dpr=Math.min(window.devicePixelRatio||1,2);
+ cv.width=Math.max(2,Math.round(r.width*dpr));
+ cv.height=Math.max(2,Math.round(r.height*dpr));
+ var ctx=cv.getContext('2d');
+ ctx.scale(dpr,dpr);
+ var cs=getComputedStyle(el);
+ var brStr=cs.borderTopLeftRadius||'0px';
+ var br;
+ if(brStr.indexOf('%')>=0)br=(parseFloat(brStr)/100)*Math.max(r.width,r.height);
+ else{br=parseFloat(brStr);if(isNaN(br))br=0;}
+ var round=br>=Math.min(r.width,r.height)/2-1;
+ ctx.beginPath();
+ if(round)ctx.arc(r.width/2,r.height/2,r.width/2-1,0,Math.PI*2);
+ else ctx.rect(1,1,r.width-2,r.height-2);
+ ctx.clip();
+ return ctx;
+}
+var paintCv=document.createElement('canvas');
+function renderEl(el){
+ var pid=getPid(el);if(!pid)return;
+ var r=el.getBoundingClientRect();
+ if(r.width<8||r.height<8)return;
+ var dpr=Math.min(window.devicePixelRatio||1,2);
+ var ctx=shapeCtx(paintCv,el);
+ var w=paintCv.width/dpr,h=paintCv.height/dpr;
+ var list=strokes[pid]||[];
+ for(var s=0;s<list.length;s++){
+  var st=list[s];if(!st.pts.length)continue;
+  ctx.strokeStyle=st.c;ctx.lineWidth=st.w;ctx.lineCap='round';ctx.lineJoin='round';
+  ctx.beginPath();
+  ctx.moveTo(st.pts[0][0]*w,st.pts[0][1]*h);
+  for(var p=1;p<st.pts.length;p++)ctx.lineTo(st.pts[p][0]*w,st.pts[p][1]*h);
+  ctx.stroke();
+ }
+ el.style.backgroundImage='url('+paintCv.toDataURL('image/png')+')';
+ el.style.backgroundSize='100% 100%';
+ el.style.backgroundRepeat='no-repeat';
+}
+function applyFill(el){
+ var pid=getPid(el);if(!pid)return;
+ var col=fills[pid];
+ el.style.backgroundColor=col||'';
+ if(col){
+  var n=parseInt(col.slice(1),16);
+  var r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  var lum=0.2126*r+0.7152*g+0.0722*b;
+  el.style.color=lum<128?'#ffffff':'#111111';
+ }else el.style.color='';
+}
+function renderAll(){
+ var all=els();
+ for(var i=0;i<all.length;i++){applyFill(all[i]);renderEl(all[i]);}
+}
+function relPt(el,x,y){
+ var r=el.getBoundingClientRect();
+ var rx=Math.min(1,Math.max(0,(x-r.left)/r.width));
+ var ry=Math.min(1,Math.max(0,(y-r.top)/r.height));
+ return[Math.round(rx*1000)/1000,Math.round(ry*1000)/1000];
+}
+function scheduleRender(el){
+ if(rafPending)return;
+ rafPending=true;
+ requestAnimationFrame(function(){rafPending=false;renderEl(el);});
+}
+document.addEventListener('pointerdown',function(e){
+ if(MOVE_ON||(!brushMode&&!fillMode))return;
+ if(e.target&&e.target.closest&&e.target.closest(SKIP_SEL))return;
+ e.preventDefault();
+ var t=e.target&&e.target.closest?e.target.closest('[data-var]'):null;
+ if(!t||!getPid(t))return;
+ var r=t.getBoundingClientRect();
+ if(r.width<8||r.height<8)return;
+ curEl=t;stMove=0;lastX=e.clientX;lastY=e.clientY;
+ curStroke={c:brushColor,w:brushThick,pts:[relPt(t,e.clientX,e.clientY)]};
+},{passive:false});
+document.addEventListener('pointermove',function(e){
+ if(!curStroke)return;
+ e.preventDefault();
+ if(e.target&&e.target.closest&&e.target.closest(SKIP_SEL))return;
+ var el=e.target&&e.target.closest?e.target.closest('[data-var]'):null;
+ if(el!==curEl)return;
+ var r=curEl.getBoundingClientRect();
+ if(e.clientX<r.left-2||e.clientX>r.right+2||e.clientY<r.top-2||e.clientY>r.bottom+2)return;
+ stMove+=Math.abs(e.clientX-lastX)+Math.abs(e.clientY-lastY);
+ lastX=e.clientX;lastY=e.clientY;
+ if(curStroke.pts.length<MAX_PTS)curStroke.pts.push(relPt(curEl,e.clientX,e.clientY));
+ if(brushMode)scheduleRender(curEl);
+},{passive:false});
+document.addEventListener('pointerup',function(){
+ if(!curStroke)return;
+ var el=curEl,pid=getPid(el),st=curStroke;
+ curEl=null;curStroke=null;
+ if(fillMode){
+  if(stMove<8){
+   fills[pid]=brushColor;
+   savePaintData();
+   applyFill(el);
+  }
+  return;
+ }
+ var wasTap=(stMove<8);
+ if(wasTap&&st.pts.length<2)st.pts.push([st.pts[0][0]+0.002,st.pts[0][1]+0.002]);
+ if(st.pts.length>1){
+  var list=strokes[pid]||[];
+  list.push(st);
+  while(list.length>MAX_STROKES)list.shift();
+  strokes[pid]=list;
+ }
+ savePaintData();
+ renderEl(el);
+},{passive:false});
+document.addEventListener('pointercancel',function(){curEl=null;curStroke=null;});
+document.addEventListener('touchmove',function(e){
+ if(curStroke)e.preventDefault();
+},{passive:false});
+var rsT=null;
+window.addEventListener('resize',function(){
+ clearTimeout(rsT);rsT=setTimeout(renderAll,200);
+});
+function updateThickness(){
+ brushThick=parseInt(document.getElementById('thickR').value,10)||18;
+}
+function erasePaint(){
+ strokes={};fills={};savePaintData();renderAll();
+ document.getElementById('colorSaved').textContent='Рисунки стёрты, заливки сняты.';
+}
+function setPaintMode(mode){
+ brushMode=(mode==='brush');fillMode=(mode==='fill');
+ document.body.classList.toggle('brush',brushMode||fillMode);
+ document.getElementById('brushBtn').textContent='Кисточка: '+(brushMode?'вкл':'выкл');
+ document.getElementById('fillBtn').textContent='Заливка: '+(fillMode?'вкл':'выкл');
+}
+function toggleBrush(){setPaintMode(brushMode?'off':'brush');}
+function toggleFill(){setPaintMode(fillMode?'off':'fill');}
+function hsvToHex(h,s,v){
+ var V=v*255,C=V*s,x=C*(1-Math.abs(((h/60)%2)-1)),m=V-C;
+ var r,g,b;
+ if(h<60){r=C;g=x;b=0;}else if(h<120){r=x;g=C;b=0;}
+ else if(h<180){r=0;g=C;b=x;}else if(h<240){r=0;g=x;b=C;}
+ else if(h<300){r=x;g=0;b=C;}else{r=C;g=0;b=x;}
+ r=Math.round(r+m);g=Math.round(g+m);b=Math.round(b+m);
+ function hx(n){return ('0'+Math.min(255,Math.max(0,n)).toString(16)).slice(-2);}
+ return '#'+hx(r)+hx(g)+hx(b);
+}
+function hexToHsv(hex){
+ var n=parseInt(hex.slice(1),16);
+ var r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+ var mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+ var v=Math.round(mx/255*100);
+ var s=mx?Math.round((mx-mn)/mx*100):0;
+ var h=0;
+ if(mx!==mn){var d=mx-mn;
+  if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;
+  h*=60;if(h<0)h+=360;}
+ return{h:h,s:s,v:v};
+}
+function wheelRadii(){
+ var cv=document.getElementById('wheelCanvas');
+ var rOut=cv.width/2-4;
+ return{rOut:rOut,rIn:rOut-64};
+}
+function drawWheel(){
+ var cv=document.getElementById('wheelCanvas');if(!cv)return;
+ var ctx=cv.getContext('2d');
+ var w=cv.width,cx=w/2,cy=w/2,rr=wheelRadii();
+ ctx.clearRect(0,0,w,w);
+ for(var a=0;a<360;a+=0.5){
+  ctx.beginPath();ctx.strokeStyle='hsl('+a+',100%,50%)';ctx.lineWidth=4;
+  ctx.arc(cx,cy,(rr.rOut+rr.rIn)/2,(a-90)*Math.PI/180,(a-90)*Math.PI/180+0.012);
+  ctx.stroke();
+ }
+ ctx.beginPath();ctx.fillStyle=currentPickedColor();
+ ctx.arc(cx,cy,rr.rIn-8,0,Math.PI*2);ctx.fill();
+ var ang=(hue-90)*Math.PI/180;
+ var px=cx+Math.cos(ang)*(rr.rOut+rr.rIn)/2;
+ var py=cy+Math.sin(ang)*(rr.rOut+rr.rIn)/2;
+ ctx.beginPath();ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.arc(px,py,10,0,Math.PI*2);ctx.stroke();
+ ctx.beginPath();ctx.strokeStyle='#000';ctx.lineWidth=1.5;ctx.arc(px,py,12,0,Math.PI*2);ctx.stroke();
+}
+function pickFromEvent(e){
+ var cv=document.getElementById('wheelCanvas');
+ var r=cv.getBoundingClientRect(),scale=cv.width/r.width;
+ var x=(e.clientX-r.left)*scale-cv.width/2;
+ var y=(e.clientY-r.top)*scale-cv.height/2;
+ var rr=wheelRadii();
+ if(Math.sqrt(x*x+y*y)<rr.rIn-4||Math.sqrt(x*x+y*y)>rr.rOut+4)return;
+ var h=Math.atan2(y,x)*180/Math.PI+90;if(h<0)h+=360;
+ hue=h;updatePreview();
+}
+function initWheel(){
+ var cv=document.getElementById('wheelCanvas');
+ if(!cv||cv.dataset.ready)return;
+ cv.dataset.ready='1';
+ cv.addEventListener('pointerdown',function(e){dragging=true;pickFromEvent(e);});
+ window.addEventListener('pointermove',function(e){if(dragging)pickFromEvent(e);});
+ window.addEventListener('pointerup',function(){dragging=false;});
+}
+function currentPickedColor(){
+ return hsvToHex(hue,
+  parseInt(document.getElementById('satR').value,10)/100,
+  parseInt(document.getElementById('valR').value,10)/100);
+}
+function updatePreview(){
+ var col=currentPickedColor();
+ document.getElementById('colorPreview').style.background=col;
+ document.getElementById('colorHex').textContent=col;
+ brushColor=col;
+ drawWheel();
+}
+function openWheel(){toggleWheel(true);}
+function closeWheel(){toggleWheel(false);}
+function toggleWheel(open){
+ var ov=document.getElementById('wheelOv');
+ if(open===undefined)open=(ov.style.display!=='flex');
+ if(open){
+  ov.style.display='flex';
+  if(selItem){
+   var cur=getStoredColors()[selItem.varName]||'';
+   if(/^#[0-9a-fA-F]{6}$/.test(cur)){
+    var hsv=hexToHsv(cur);
+    hue=hsv.h;
+    document.getElementById('satR').value=hsv.s;
+    document.getElementById('valR').value=hsv.v;
+   }
+  }
+  drawWheel();updatePreview();
+ }else ov.style.display='none';
+}
+var COLORS_KEY='mkColors',selItem=null;
+var COLOR_PAGES=[{id:'common',name:'Элементы страницы',
+ items:[['Кнопки','--btn'],['Панели','--panel'],['Фон','--bg'],['Мелкие кнопки','--small']]}];
+function getStoredColors(){
+ try{var o=JSON.parse(localStorage.getItem(COLORS_KEY)||'{}');
+  return (o&&typeof o==='object')?o:{};}catch(e){return {};}}
+function saveStoredColors(o){try{localStorage.setItem(COLORS_KEY,JSON.stringify(o));}catch(e){}}
+function applyColorBoth(varName,value){
+ document.documentElement.style.setProperty(varName,value);
+ if(document.body)document.body.style.setProperty(varName,value);
+}
+function pickQuick(varName,value){
+ var stored=getStoredColors();
+ stored[varName]=value;saveStoredColors(stored);
+ applyColorBoth(varName,value);
+ syncFills(varName,value);
+ document.getElementById('colorSaved').textContent='Раскрашено: '+value;
+}
+function pickItem(varName){
+ selItem={varName:varName};
+ renderColorList();
+ toggleWheel(true);
+}
+function renderColorList(){
+ var box=document.getElementById('colorList');if(!box)return;
+ var stored=getStoredColors();
+ box.innerHTML=COLOR_PAGES[0].items.map(function(it){
+  var isSel=(selItem&&selItem.varName===it[1]);
+  var cur=stored[it[1]]||'';
+  var val=/^#[0-9a-fA-F]{6}$/.test(cur)?cur:'#888888';
+  return '<div class="colrow'+(isSel?' sel':'')+'">'+
+   '<div class="colname" onclick="pickItem(\''+it[1]+'\')">'+esc(it[0])+(isSel?' ✓':'')+'</div>'+
+   '<input type="color" class="colpick" value="'+val+'" oninput="pickQuick(\''+it[1]+'\',this.value)">'+
+   '</div>';
+ }).join('');
+}
+function applyPicked(){
+ if(!selItem)return;
+ var col=currentPickedColor();
+ paintVar(selItem.varName,col);
+ toggleWheel(false);
+}
+function paintVar(varName,col){
+ var stored=getStoredColors();
+ stored[varName]=col;saveStoredColors(stored);
+ applyColorBoth(varName,col);
+ syncFills(varName,col);
+ selItem={varName:varName};
+ renderColorList();
+ document.getElementById('colorSaved').textContent='Раскрашено: '+col;
+}
+function resetColors(){
+ var stored=getStoredColors();
+ for(const v in stored){
+  document.documentElement.style.removeProperty(v);
+  if(document.body)document.body.style.removeProperty(v);
+ }
+ saveStoredColors({});
+ strokes={};fills={};savePaintData();renderAll();
+ renderColorList();
+ document.getElementById('colorSaved').textContent='Сброшено: цвета и рисунки.';
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function syncFills(varName,value){
+ if(!value)return;
+ var all=els();
+ var changed=false;
+ for(var i=0;i<all.length;i++){
+  var el=all[i];
+  if(el.getAttribute('data-var')!==varName.replace(/^--/,''))continue;
+  var pid=getPid(el);
+  if(!pid||!fills[pid])continue;
+  fills[pid]=value;changed=true;
+  applyFill(el);
+ }
+ if(changed)savePaintData();
+}
+function playSynth(name){
+ try{
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  var ac=new AC();var t=ac.currentTime;
+  function tone(freq,start,dur,type){
+   var o=ac.createOscillator(),gn=ac.createGain();
+   o.type=type||'sine';o.frequency.value=freq;
+   gn.gain.setValueAtTime(0.0001,t+start);
+   gn.gain.exponentialRampToValueAtTime(0.25,t+start+0.02);
+   gn.gain.exponentialRampToValueAtTime(0.0001,t+start+dur);
+   o.connect(gn);gn.connect(ac.destination);
+   o.start(t+start);o.stop(t+start+dur+0.05);
+  }
+  if(name==='bibip'){tone(880,0,0.12);tone(880,0.22,0.12);}
+  else if(name==='vzhuh'){tone(220,0,0.35,'sawtooth');}
+  else if(name==='dzin'){tone(1318,0,0.5,'triangle');}
+  else if(name==='svist'){tone(1760,0,0.35);tone(1174,0.4,0.3);}
+  else if(name==='bum'){tone(80,0,0.4);}
+  else if(name==='trevoga'){
+   tone(600,0,0.25,'square');tone(900,0.3,0.25,'square');
+   tone(600,0.6,0.25,'square');tone(900,0.9,0.25,'square');
+  }
+  else if(name==='ksilo'){
+   tone(523,0,0.12,'triangle');tone(659,0.16,0.12,'triangle');
+   tone(784,0.32,0.12,'triangle');tone(1046,0.48,0.2,'triangle');
+  }
+  else if(name==='svistok'){
+   tone(500,0,0.1);tone(800,0.12,0.1);tone(1200,0.24,0.15);
+  }
+  else if(name==='metro'){tone(1000,0,0.03,'square');tone(1000,0.25,0.03,'square');}
+  else{tone(440,0,0.08,'square');tone(440,0.15,0.08,'square');}
+ }catch(e){}
+}
+var sndNames=['bibip','vzhuh','dzin','svist','bum','tuktuk','trevoga','ksilo','svistok','metro'];
+var lastRandomPick=null;
+function getRandCfg(){
+ try{var o=JSON.parse(localStorage.getItem('mk_rand')||'{}');}catch(e){o=null;}
+ if(!o||typeof o!=='object')o={};
+ if(!Array.isArray(o.synth))o.synth=['bibip','vzhuh','dzin','svist','bum','tuktuk','trevoga','ksilo','svistok','metro'];
+ return o;
+}
+function setRandCfg(o){try{localStorage.setItem('mk_rand',JSON.stringify(o));}catch(e){}}
+function renderRandPool(){
+ var box=document.getElementById('randPool');if(!box)return;
+ var cfg=getRandCfg();
+ var names=[['bibip','Би-бип'],['vzhuh','Вжух'],['dzin','Дзынь'],['svist','Свист'],['bum','Бум'],['tuktuk','Тук-тук'],['trevoga','Тревога'],['ksilo','Ксилофон'],['svistok','Свисток'],['metro','Метроном']];
+ var html='';
+ for(var j=0;j<names.length;j++){
+  var on=cfg.synth.indexOf(names[j][0])>=0;
+  html+='<button class="chip'+(on?' on':'')+'" onclick="toggleRand(\'synth\',\''+names[j][0]+'\')">'+names[j][1]+'</button>';
+ }
+ box.innerHTML=html;
+}
+function toggleRand(kind,val){
+ var cfg=getRandCfg();
+ var arr=cfg.synth;
+ var k=arr.indexOf(val);
+ if(k>=0)arr.splice(k,1);else arr.push(val);
+ setRandCfg(cfg);
+ renderRandPool();
+ var st=document.getElementById('soundStatus');
+ if(st)st.textContent='Обновил список для рандома.';
+}
+function randomSound(){
+ var cfg=getRandCfg();
+ var all=sndNames;
+ var pool=[];
+ all.forEach(function(n){if(cfg.synth.indexOf(n)>=0)pool.push(n);});
+ if(!pool.length){
+  pool=all.slice();
+  var st=document.getElementById('soundStatus');
+  if(st)st.textContent='Ничего не выбрано — играю все встроенные.';
+ }
+ var pick=pool[Math.floor(Math.random()*pool.length)];
+ if(pool.length>1){var tries=0;while(pick===lastRandomPick&&tries<20){pick=pool[Math.floor(Math.random()*pool.length)];tries++;}}
+ lastRandomPick=pick;
+ playSynth(pick);
+}
+function chosenSound(){return localStorage.getItem('morseSound')||'synth:bibip';}
+function chooseSound(s){
+ try{localStorage.setItem('morseSound',s);}catch(e){}
+ updateSoundButtons();
+ if(s==='keybeep')keyTone(DOT_MS);
+ else if(s.indexOf('synth:')===0)playSynth(s.slice(6));
+}
+function updateSoundButtons(){
+ var cur=chosenSound();
+ var names=['bibip','vzhuh','dzin','svist','bum','tuktuk','trevoga','ksilo','svistok','metro'];
+ for(var i=1;i<=10;i++){
+  var b=document.getElementById('s'+i);
+  if(!b)continue;
+  var on=(cur==='synth:'+names[i-1]);
+  b.style.color=on?'var(--text)':'var(--muted)';
+  b.style.fontWeight=on?'600':'400';
+ }
+ var bk=document.getElementById('s11');
+ if(bk){var onk=(cur==='keybeep');bk.style.color=onk?'var(--text)':'var(--muted)';bk.style.fontWeight=onk?'600':'400';}
+}
+function setTiming(m){
+ m=String(m);
+ try{localStorage.setItem('morseTiming',m);}catch(e){}
+ applyTiming(m);
+ updateTimingButtons(m);
+}
+function updateTimingButtons(m){
+ if(m===undefined)m=localStorage.getItem('morseTiming')||'2';
+ ['1','2','3'].forEach(function(k){
+  var b=document.getElementById('t'+k);
+  if(b){b.style.color=(k===m)?'var(--text)':'var(--muted)';
+   b.style.fontWeight=(k===m)?'600':'400';}
+ });
+}
+function restoreText(){
+ var v=document.getElementById('restoreTa').value;
+ if(!v)return;
+ text=v;cursorPos=v.length;pending='';
+ saveMemAuto();render();
+ document.getElementById('restoreTa').value='';
+}
+function saveMem(){
+ saveMemAuto();
+ document.getElementById('memStatus').textContent='Сохранено в память телефона.';
+}
+function loadMem(){
+ restoreMem();render();
+ document.getElementById('memStatus').textContent='Прочитано из памяти телефона.';
+}
+var CLIPS={
+ tri:'polygon(50% 0%, 100% 100%, 0% 100%)',
+ pent:'polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)',
+ hex:'polygon(25% 0%, 75% 0%, 100% 50%, 75% 100%, 25% 100%, 0% 50%)',
+ oct:'polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%)'
+};
+function applyKeyLook(){
+ var b1=document.getElementById('btnDot'),b2=document.getElementById('btnDash');
+ if(!b1||!b2)return;
+ var sh=localStorage.getItem('mk_keyshape')||'round';
+ var def=parseInt(localStorage.getItem('mk_keysize')||'110',10)||110;
+ var vw=window.innerWidth||360;
+ var maxW=Math.floor((vw-52)/2);
+ [b1,b2].forEach(function(b,i){
+  var w=parseInt(localStorage.getItem('mk_keyw'+i),10)||def;
+  var h=parseInt(localStorage.getItem('mk_keyh'+i),10)||def;
+  if(w>maxW)w=maxW;
+  if(h>300)h=300;
+  if(w<60)w=60;
+  if(h<60)h=60;
+  b.style.width=w+'px';b.style.height=h+'px';
+  b.style.fontSize=Math.round(Math.min(w,h)*0.34)+'px';
+  b.style.clipPath='';b.style.webkitClipPath='';
+  if(sh==='round')b.style.borderRadius='50%';
+  else if(sh==='square')b.style.borderRadius='14px';
+  else if(sh==='oval')b.style.borderRadius=Math.round(h/2)+'px';
+  else{
+   b.style.borderRadius='0';
+   var cp=CLIPS[sh]||'';
+   b.style.clipPath=cp;b.style.webkitClipPath=cp;
+  }
+ });
+ var avg=Math.round(((parseInt(localStorage.getItem('mk_keyw0'),10)||def)+
+  (parseInt(localStorage.getItem('mk_keyh0'),10)||def))/2);
+ var sr=document.getElementById('sizeR');
+ if(sr)sr.value=Math.min(220,Math.max(70,avg));
+ var ids={round:'shRound',square:'shSquare',oval:'shOval',tri:'shTri',pent:'shPent',hex:'shHex',oct:'shOct'};
+ for(var k in ids){
+  var bb=document.getElementById(ids[k]);
+  if(bb){var on=(k===sh);bb.style.color=on?'var(--text)':'var(--muted)';bb.style.fontWeight=on?'600':'400';}
+ }
+}
+function keySizeChange(v){
+ v=parseInt(v,10)||110;
+ localStorage.setItem('mk_keysize',String(v));
+ try{
+  localStorage.setItem('mk_keyw0',String(v));localStorage.setItem('mk_keyh0',String(v));
+  localStorage.setItem('mk_keyw1',String(v));localStorage.setItem('mk_keyh1',String(v));
+ }catch(e){}
+ applyKeyLook();
+}
+function keyShapeSet(sh){
+ localStorage.setItem('mk_keyshape',sh);
+ applyKeyLook();
+}
+var STRETCH_ON=false;
+function toggleStretch(){
+ STRETCH_ON=!STRETCH_ON;
+ var b=document.getElementById('btnStretch');
+ if(b)b.textContent='Растянуть пальцем: '+(STRETCH_ON?'вкл':'выкл');
+ if(STRETCH_ON){if(MOVE_ON)toggleMove();setPaintMode('off');}
+}
+(function(){
+ ['Dot','Dash'].forEach(function(n,idx){
+  var el=document.getElementById('btn'+n);
+  if(!el)return;
+  var sx=0,sy=0,ow=0,oh=0,drag=false,moved=false;
+  el.addEventListener('pointerdown',function(e){
+   if(!STRETCH_ON)return;
+   drag=true;moved=false;
+   sx=e.clientX;sy=e.clientY;ow=el.offsetWidth;oh=el.offsetHeight;
+   try{el.setPointerCapture(e.pointerId);}catch(err){}
+   e.preventDefault();e.stopPropagation();
+  },true);
+  el.addEventListener('pointermove',function(e){
+   if(!drag)return;
+   e.preventDefault();
+   var nw=Math.min(320,Math.max(60,Math.round(ow+e.clientX-sx)));
+   var nh=Math.min(300,Math.max(60,Math.round(oh+e.clientY-sy)));
+   if(Math.abs(e.clientX-sx)>6||Math.abs(e.clientY-sy)>6)moved=true;
+   el.style.width=nw+'px';el.style.height=nh+'px';
+   el.style.fontSize=Math.round(Math.min(nw,nh)*0.34)+'px';
+  });
+  function up(){
+   if(!drag)return;
+   drag=false;
+   if(!moved)return;
+   try{
+    localStorage.setItem('mk_keyw'+idx,String(el.offsetWidth));
+    localStorage.setItem('mk_keyh'+idx,String(el.offsetHeight));
+   }catch(e){}
+  }
+  el.addEventListener('pointerup',up);
+  el.addEventListener('pointercancel',up);
+  el.addEventListener('click',function(e){
+   if(STRETCH_ON){e.stopImmediatePropagation();e.preventDefault();}
+  },true);
+ });
+})();
+function openSizeMenu(){document.getElementById('sizeOv').style.display='flex';}
+function closeSizeMenu(){document.getElementById('sizeOv').style.display='none';}
+function restoreKeys(){
+ try{['mk_keysize','mk_keyw0','mk_keyh0','mk_keyw1','mk_keyh1','mk_keyshape']
+  .forEach(function(k){localStorage.removeItem(k);});}catch(e){}
+ STRETCH_ON=false;
+ var b=document.getElementById('btnStretch');
+ if(b)b.textContent='Растянуть пальцем: выкл';
+ applyKeyLook();
+}
+function toggleClean(){
+ var c=!document.body.classList.contains('clean');
+ document.body.classList.toggle('clean',c);
+ try{localStorage.setItem('mk_clean',c?'1':'0');}catch(e){}
+ if(c)setPaintMode('off');
+}
+function initAll(){
+ loadPaintData();renderAll();
+ renderColorList();
+ applyTiming(localStorage.getItem('morseTiming')||'2');
+ restoreMem();
+ updateTimingButtons();updateSoundButtons();
+ initWheel();
+ applyKeyLook();
+ if(localStorage.getItem('mk_clean')==='1')document.body.classList.add('clean');
+ render();
+}
+initAll();
+var MOVE_ON=false,moveEls=[];
+var bar=null,barSide='bottom';
+function moveIds(){return ['tabKey','tabCol','tabSet','tabHelp','log','txt','btnBack','btnLeft','btnRight','btnDot','btnDash','btnClear','abcBtn','abcPanel','soundStatus','hSynth','hRand','randPool','s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11','hPaintWhere','hPaintOr','colorList','colorSaved','hTiming','t1','t2','t3','hKeys','sizeR','shRound','shSquare','shOval','shTri','shPent','shHex','shOct','btnStretch','btnClean','hRestore','restoreTa','btnRestore','btnResetColors','hMem','btnSaveMem','btnLoadMem','memStatus','helpList'];}
+function collectMove(){moveEls=[];moveIds().forEach(function(id){var el=document.getElementById(id);if(el)moveEls.push(el);});}
+function docH(){return Math.max(document.documentElement.scrollHeight,window.innerHeight);}
+function clampXY(el,x,y){
+ var r=el.getBoundingClientRect(),w=r.width,h=r.height;
+ var vw=window.innerWidth,dh=docH();
+ if(w>vw-12)w=vw-12;
+ if(h>dh-12)h=dh-12;
+ return [Math.min(Math.max(x,6),vw-w-6),Math.min(Math.max(y,6),dh-h-6)];
+}
+function elRectDoc(el){
+ var r=el.getBoundingClientRect();
+ return {l:r.left+window.scrollX,t:r.top+window.scrollY,r:r.right+window.scrollX,b:r.bottom+window.scrollY};
+}
+function rectsOverlap(a,b,m){return a.l<b.r+m&&a.r>b.l+m&&a.t<b.b+m&&a.b>b.t+m;}
+function barRect(){return bar?elRectDoc(bar):null;}
+function hitsSomething(x,y,me){
+ var a={l:x,t:y,r:x+me.offsetWidth,b:y+me.offsetHeight};
+ var br=barRect();
+ if(br&&rectsOverlap(a,br,2))return true;
+ for(var i=0;i<moveEls.length;i++){
+  var o=moveEls[i];
+  if(o===me||o.offsetParent===null)continue;
+  if(rectsOverlap(a,elRectDoc(o),2))return true;
+ }
+ return false;
+}
+function nearestFree(el,x,y){
+ var w=el.offsetWidth,h=el.offsetHeight,dh=docH(),vw=document.documentElement.clientWidth;
+ var best=null,bestD=1e9;
+ for(var step=18;step<=640;step+=18){
+  for(var k=0;k<16;k++){
+   var a=k*Math.PI/16;
+   var nx=Math.round(x+Math.cos(a)*step),ny=Math.round(y+Math.sin(a)*step);
+   if(nx<6||ny<6||nx+w>vw-6||ny+h>dh-6)continue;
+   if(hitsSomething(nx,ny,el))continue;
+   var d=(nx-x)*(nx-x)+(ny-y)*(ny-y);
+   if(d<bestD){bestD=d;best=[nx,ny];}
+  }
+  if(best)break;
+ }
+ if(best)return best;
+ var c=clampXY(el,x,y);
+ return [c[0],c[1]];
+}
+function unstick(el){
+ var x=parseInt(el.style.left)||0,y=parseInt(el.style.top)||0;
+ if(!hitsSomething(x,y,el)){
+  var c0=clampXY(el,x,y);
+  el.style.left=c0[0]+'px';el.style.top=c0[1]+'px';
+  return;
+ }
+ var d=0,ny=y;
+ while(d<=640){
+  d+=24;
+  if(y+d<=docH()-el.offsetHeight-6&&!hitsSomething(x,y+d,el)){ny=y+d;break;}
+  if(y-d>=6&&!hitsSomething(x,y-d,el)){ny=y-d;break;}
+ }
+ var c=clampXY(el,x,ny);
+ el.style.left=c[0]+'px';el.style.top=c[1]+'px';
+}
+function ensureAllAbs(){
+ var list=[];
+ moveEls.forEach(function(el){
+  if(el.style.position==='absolute')return;
+  var r=el.getBoundingClientRect();
+  if(!r.width)return;
+  list.push([el,r]);
+ });
+ list.forEach(function(it){
+  var el=it[0],r=it[1];
+  el.style.position='absolute';
+  el.style.left=(r.left+window.scrollX)+'px';
+  el.style.top=(r.top+window.scrollY)+'px';
+  el.style.width=r.width+'px';
+  el.style.margin='0';
+ });
+}
+function saveMove(el){
+ if(el.style.position!=='absolute')return;
+ var p={x:parseInt(el.style.left)||0,y:parseInt(el.style.top)||0};
+ try{localStorage.setItem('mk_pos_'+el.id,JSON.stringify(p));}catch(e){}
+}
+function resolveAll(){
+ moveEls.forEach(function(el){
+  if(el.style.position!=='absolute'||el.offsetParent===null)return;
+  var x=parseInt(el.style.left)||0,y=parseInt(el.style.top)||0;
+  if(!hitsSomething(x,y,el))return;
+  var p=nearestFree(el,x,y);
+  el.style.left=p[0]+'px';el.style.top=p[1]+'px';
+  if(hitsSomething(p[0],p[1],el))unstick(el);
+ });
+}
+function applySaved(){
+ collectMove();
+ moveEls.forEach(function(el){
+  var p=null;
+  try{p=JSON.parse(localStorage.getItem('mk_pos_'+el.id));}catch(e){}
+  if(p&&p.x!=null){
+   el.style.position='absolute';el.style.left=p.x+'px';el.style.top=p.y+'px';
+   var c=clampXY(el,p.x,p.y);
+   el.style.left=c[0]+'px';el.style.top=c[1]+'px';
+   saveMove(el);
+  }
+ });
+ resolveAll();
+}
+function resetOne(el){
+ try{localStorage.removeItem('mk_pos_'+el.id);}catch(e){}
+ el.style.position='';el.style.left='';el.style.top='';el.style.width='';el.style.margin='';
+}
+function toggleMove(){
+ collectMove();
+ MOVE_ON=!MOVE_ON;
+ var b=document.getElementById('moveBtn');
+ if(b)b.textContent=MOVE_ON?'✓':'✥';
+ var rb=document.getElementById('resetMoveBtn');
+ if(rb)rb.style.display=MOVE_ON?'':'none';
+ moveEls.forEach(function(el){el.classList.toggle('movable-on',MOVE_ON);});
+ if(MOVE_ON){setPaintMode('off');ensureAllAbs();}
+ else{ensureAllAbs();resolveAll();moveEls.forEach(saveMove);}
+ if(bar)bar.classList.toggle('mv',MOVE_ON);
+}
+function resetMove(){
+ moveEls.forEach(resetOne);
+ try{localStorage.removeItem('mk_bar_side');}catch(e){}
+ location.reload();
+}
+function applyTitle(){
+ var t='';
+ try{t=localStorage.getItem('mk_title');}catch(e){}
+ var h=document.getElementById('appTitle');
+ if(h&&t)h.textContent=t;
+ if(t)document.title=t;
+}
+function renameTitle(){
+ var cur='Морзе-ключ — свой ключ';
+ try{cur=localStorage.getItem('mk_title')||cur;}catch(e){}
+ var v=prompt('Новое название (до 30 символов):',cur);
+ if(v===null)return;
+ v=v.replace(/\s+/g,' ').trim().slice(0,30);
+ try{localStorage.setItem('mk_title',v);}catch(e){}
+ applyTitle();
+}
+function applyBarSide(){
+ if(!bar)return;
+ try{barSide=localStorage.getItem('mk_bar_side')||'bottom';}catch(e){}
+ if(barSide!=='top'&&barSide!=='bottom')barSide='bottom';
+ if(barSide==='top'){
+  bar.style.top='0px';bar.style.bottom='auto';
+  bar.style.borderTop='none';bar.style.borderBottom='1px solid var(--panel-border)';
+  document.body.style.paddingTop=(bar.offsetHeight+12)+'px';
+  document.body.style.paddingBottom='16px';
+ }else{
+  bar.style.top='auto';bar.style.bottom='0px';
+  bar.style.borderTop='1px solid var(--panel-border)';bar.style.borderBottom='none';
+  document.body.style.paddingTop='16px';
+  document.body.style.paddingBottom=(bar.offsetHeight+12)+'px';
+ }
+}
+function setupBarDrag(){
+ bar=document.getElementById('appBar');
+ if(!bar)return;
+ applyTitle();
+ applyBarSide();
+ var sy=0,sTop=0,drag=false,moved=false;
+ bar.addEventListener('pointerdown',function(e){
+  if(!MOVE_ON)return;
+  if(e.target.closest&&e.target.closest('button'))return;
+  drag=true;moved=false;
+  sy=e.clientY;
+  sTop=bar.getBoundingClientRect().top;
+  try{bar.setPointerCapture(e.pointerId);}catch(err){}
+  e.preventDefault();
+ });
+ bar.addEventListener('pointermove',function(e){
+  if(!drag)return;
+  var dy=e.clientY-sy;
+  if(Math.abs(dy)>4)moved=true;
+  bar.style.top=Math.min(Math.max(sTop+dy,0),window.innerHeight-34)+'px';
+  bar.style.bottom='auto';
+ });
+ function up(){
+  if(!drag)return;
+  drag=false;
+  if(moved){
+   var r=bar.getBoundingClientRect();
+   barSide=((r.top+r.bottom)/2<window.innerHeight/2)?'top':'bottom';
+   try{localStorage.setItem('mk_bar_side',barSide);}catch(e){}
+   applyBarSide();
+   moveEls.forEach(unstick);
+   bar._dragged=true;
+  }
+ }
+ bar.addEventListener('pointerup',up);
+ bar.addEventListener('pointercancel',up);
+ bar.addEventListener('click',function(e){
+  if(bar._dragged){bar._dragged=false;return;}
+  if(!MOVE_ON)return;
+  if(e.target.closest&&e.target.closest('#appTitle'))renameTitle();
+ });
+ bar.addEventListener('dblclick',function(e){
+  if(MOVE_ON)return;
+  if(e.target.closest&&e.target.closest('#appTitle'))renameTitle();
+ });
+}
+function setupDrag(){
+ collectMove();
+ moveEls.forEach(function(el){
+  var sx=0,sy=0,ox=0,oy=0,drag=false,moved=false;
+  el.addEventListener('pointerdown',function(e){
+   if(!MOVE_ON)return;
+   var now=Date.now();
+   if(now-(el._lt||0)<450){resetOne(el);el._lt=0;return;}
+   el._lt=now;
+   drag=true;moved=false;
+   sx=e.clientX;sy=e.clientY;
+   ox=parseInt(el.style.left)||0;oy=parseInt(el.style.top)||0;
+   el.style.zIndex=30;
+   try{el.setPointerCapture(e.pointerId);}catch(err){}
+   e.preventDefault();
+  });
+  el.addEventListener('pointermove',function(e){
+   if(!drag)return;
+   var dx=e.clientX-sx,dy=e.clientY-sy;
+   if(Math.abs(dx)>6||Math.abs(dy)>6)moved=true;
+   if(e.cancelable)e.preventDefault();
+   var c=clampXY(el,ox+dx,oy+dy);
+   el.style.left=c[0]+'px';
+   el.style.top=c[1]+'px';
+  });
+  function up(){
+   if(!drag)return;drag=false;
+   el.style.zIndex='';
+   if(!moved)return;
+   el._dragged=true;
+   saveMove(el);
+  }
+  el.addEventListener('pointerup',up);
+  el.addEventListener('pointercancel',up);
+  el.addEventListener('click',function(e){
+   if(el._dragged){e.stopImmediatePropagation();e.preventDefault();el._dragged=false;}
+  },true);
+ });
+}
+setupBarDrag();
+setupDrag();
+applySaved();
+</script>
+<div class="topbar" id="appBar"><h2 id="appTitle">Морзе-ключ — свой ключ</h2><button id="themeBtn" onclick="toggleTheme()">🌙</button><button id="paintBtn" onclick="openWheel()">🎨</button><button id="sizeBtn" onclick="openSizeMenu()">⤢</button><button id="moveBtn" onclick="toggleMove()">✥</button><button id="resetMoveBtn" onclick="resetMove()" style="display:none">Сбросить места</button></div></body></html>
