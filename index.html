@@ -734,6 +734,7 @@ body.dark .waOn.on {
    <button class="bigbtn" onclick="document.getElementById('vidFile').click()">Загрузить видео</button>
    <input type="file" id="vidFile" accept="video/*,image/gif" style="display:none" onchange="vidUp(this)">
    <button class="bigbtn" onclick="showVideoOverlay()">Видео (показать)</button>
+   <button class="bigbtn" id="btnWipeAll" style="background:#b3121f;color:#fff;border-color:#7a0c14" onclick="wipeEverything()">Стереть всё</button>
   </div>
  </div>
 </div>
@@ -1086,6 +1087,9 @@ window.fetch=function(u,opt){
     return Promise.resolve(txt("ok"));
    case "/wstate":
     return Promise.resolve(txt("idle|"));
+   case "/wipe":{
+    jAdd("board","всё стёрто");
+    return Promise.resolve(txt("ok"));}
    case "/adm":{
     var pw="";
     if(typeof body==="string"){var qq2=parseBodyQ(body);pw=qq2.pw||"";}
@@ -2583,8 +2587,15 @@ async function admLogin(){
   if(t==='ok'){
    document.getElementById('admPanel').style.display='';
    vidRefreshInfo();
-  } else st.textContent='Не тот пароль — клад не открылся.';
+  } else st.textContent='Неправильно';
  }catch(e){st.textContent='Плата не ответила';}
+}
+async function wipeEverything(){
+ if(!confirm('Стереть всё? Морзянка, чат, журналы, клад, видео и настройки исчезнут.'))return;
+ try{await fetch('/wipe',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'k='+encodeURIComponent(myId)});}catch(e){}
+ try{localStorage.clear();}catch(e){}
+ try{sessionStorage.clear();}catch(e){}
+ location.reload();
 }
 async function vidUp(inp){
  var f=inp.files&&inp.files[0];
