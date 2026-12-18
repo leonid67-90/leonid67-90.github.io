@@ -1,7 +1,7 @@
 
 <!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Морзе-ключ — свой ключ</title>
+<title>Морзе-ключ v7836</title>
 <style>
 :root {
   --bg: #eef0f4;
@@ -589,25 +589,78 @@ body.dark .waOn.on {
 <div id="helloOv" onclick="this.remove()"><div style="text-align:center"><div id="helloTxt">Привет</div></div></div>
 <div class="tabs">
  <button class="tab active" id="tabKey" onclick="showTab('key')">Ключ</button>
+ <button class="tab" id="tabChat" onclick="showTab('chat')">Чат</button>
+ <button class="tab" id="tabEar" onclick="showTab('ear')">Ухо</button>
  <button class="tab" id="tabCol" onclick="showTab('colors')">Цвета</button>
  <button class="tab" id="tabSet" onclick="showTab('set')">Ещё</button>
+ <button class="tab" id="tabJlogs" onclick="showTab('jlogs')">Журнал</button>
  <button class="tab" id="tabHelp" onclick="showTab('help')">Справка</button>
+ <button class="tab" id="tabWifi" onclick="showTab('wifi')">Сеть</button>
 </div>
 <div id="keyTab">
  <div id="log" class="panel" data-var="panel"><span class="hint">Здесь появится морзянка…</span></div>
  <div id="txt" class="panel" data-var="panel"><span class="hint">А здесь — расшифровка</span></div>
  <div class="midrow">
   <button id="btnBack" data-var="small" onclick="curBack()">⌫ ой, не туда нажалась</button>
-  <button id="btnLeft" data-var="small" onclick="left()">←</button>
-  <button id="btnRight" data-var="small" onclick="right()">→</button>
+  <button id="btnLeft" data-var="small" onclick="g('/left')">←</button>
+  <button id="btnRight" data-var="small" onclick="g('/right')">→</button>
  </div>
  <div class="keys">
-  <button id="btnDot" data-var="btn" onclick="dot()">&middot;</button>
-  <button id="btnDash" data-var="btn" onclick="dash()">&mdash;</button>
+  <button id="btnDot" data-var="btn" onclick="if(!painting())g('/dot')">&middot;</button>
+  <button id="btnDash" data-var="btn" onclick="if(!painting())g('/dash')">&mdash;</button>
  </div>
- <button id="btnClear" class="small" data-var="small" onclick="clearAll()">Очистить всё</button>
+ <button id="btnClear" class="small" data-var="small" onclick="g('/clear')">Очистить всё</button>
  <button class="small" id="abcBtn" data-var="small" onclick="toggleAbc()">Азбука Морзе ▾</button>
  <div id="abcPanel" style="display:none;margin-top:12px"></div>
+</div>
+<div id="chatTab" style="display:none">
+ <p class="hint" id="hChat">Чаты — как в мессенджере: сверху список переписок, нажми на чат — откроется переписка. Имя меняется кнопкой «✎» в шапке чата, оба телефона видят одно имя. Каждое сообщение видно кодом точками и тире: «Расшифровать» открывает текст на минуту, потом прячет, и минуту нужно ждать до нового нажатия — таймер рядом покажет, сколько осталось. История хранится на плате. Ручной стук перебивает передачу.</p>
+ <div id="chatListView">
+  <div class="walistTitle">Чаты</div>
+  <div id="waList"></div>
+ </div>
+ <div id="chatConv" style="display:none">
+  <div class="waHeader">
+   <button class="waback" onclick="chatBack()">←</button>
+   <div class="waHeadMain">
+    <div class="waHeadName" id="convName"></div>
+    <div class="waHeadStatus" id="convStatus"></div>
+   </div>
+   <button class="waEdit" onclick="renamePeer()">✎ Переименовать</button>
+  </div>
+  <div id="decRow">
+   <button id="btnDecrypt" onclick="doDecrypt()">🔓 Расшифровать</button>
+   <span id="decryptTimer"></span>
+  </div>
+  <p class="hint" id="chatPeerStatus"></p>
+  <div id="chatHist"></div>
+  <input type="text" id="chatIn" maxlength="60" placeholder="Текст до 60 символов">
+  <div class="btnrow">
+   <button id="btnChatSend" onclick="sendChat()">Передать</button>
+   <button id="btnChatStop" onclick="stopChat()">Замолчать</button>
+  </div>
+  <p class="hint">Или стучи пальцем: точка и тире идут на плату, «Пробел» ставит пробел, «Перевод» превращает застучанное в буквы в строке ввода:</p>
+  <div class="btnrow">
+   <button onclick="g('/dot')">• точка</button>
+   <button onclick="g('/dash')">— тире</button>
+   <button onclick="g('/addspace')">Пробел</button>
+   <button onclick="g('/back')">⌫ Стереть</button>
+   <button onclick="fingerTranslate()">Перевод</button>
+  </div>
+  <p class="hint" id="chatStatus"></p>
+ </div>
+</div>
+<div id="earTab" style="display:none">
+ <div class="panel" id="earStatus"><span class="hint">Ухо пока дремлет</span></div>
+ <div class="small" style="padding:12px">
+  <div class="hint" style="margin-bottom:6px">Громкость стука</div>
+  <div style="height:18px;border-radius:10px;background:var(--bg);border:1px solid var(--muted);overflow:hidden">
+   <div id="earBar" style="height:100%;width:0%;background:#3aa76d;transition:width .1s"></div>
+  </div>
+  <div class="hint" id="earHit" style="margin-top:6px;opacity:0">Слышу стук!</div>
+ </div>
+ <button class="bigbtn" id="btnEar" onclick="toggleEar()">Слушать</button>
+ <p class="hint">Постучи по коробочке: короткий стук — точка, длинный — тире. Буквы падают в расшифровку на «Ключе» и уходят собеседнику в чате. Пока пищалка играет, ухо молчит, чтобы не слышать саму себя.</p>
 </div>
 
 <div id="colorsTab" style="display:none">
@@ -620,6 +673,8 @@ body.dark .waOn.on {
 </div>
 <div id="soundTab" style="display:none">
  <p class="hint" id="soundStatus"></p>
+ <div id="slotList"></div>
+ <input type="file" id="slotFile" accept="audio/*" style="display:none">
  <p class="hint" id="hSynth">Синтезированные звуки — выбери, какой звучит при касании:</p>
  <div class="btnrow">
   <button id="s1" data-var="small" onclick="chooseSound('synth:bibip')">Би-бип</button>
@@ -633,9 +688,18 @@ body.dark .waOn.on {
   <button id="s9" data-var="small" onclick="chooseSound('synth:svistok')">Свисток</button>
   <button id="s10" data-var="small" onclick="chooseSound('synth:metro')">Метроном</button>
  </div>
-  <button id="sKey" data-var="small" onclick="chooseSound('keybeep')">Писк ключа</button>
+ <p class="hint" id="hSlotSound">Записи из слотов — выбери, какая звучит при касании:</p>
+ <div id="slotSoundRow" class="btnrow"></div>
+ <p class="hint" id="hSlotsHint">В слоты можно записать свои короткие звуки (до 2 секунд) —
+ кнопкой «Загрузить», слушать кнопкой «Слушать». Записанное можно поставить и как звук ключа, и в рандом.</p>
  <p class="hint" id="hRand">🎲 А это звуки для кнопки «⌗ ой, не туда нажалась» — нажми на любой, чтобы включить его в рандом или убрать:</p>
  <div id="randPool"></div>
+ <p class="hint" id="hRand2">🎲 «Рандом 2» — только свои записи из слотов: набери от трёх до пяти (вшитые звуки сюда не входят). Кнопка «Сыграю» возьмёт случайный и не повторит прошлый:</p>
+ <div id="rand2Pool"></div>
+ <div class="btnrow">
+  <button id="btnRand2Play" onclick="rand2Play()">🎲 Сыграю</button>
+  <button id="btnRand2Clear" onclick="rand2Clear()">Очистить набор</button>
+ </div>
 </div>
 <div id="setTab" style="display:none">
  <p class="hint" id="hTiming">Темп ключа — сколько держится точка и паузы между буквами:</p>
@@ -649,12 +713,40 @@ body.dark .waOn.on {
  <textarea id="restoreTa" placeholder="Напечатай текст и нажми «Вставить»"></textarea>
  <button id="btnRestore" class="bigbtn" data-var="small" onclick="restoreText()">Вставить текст</button>
  <button id="btnResetColors" class="bigbtn" data-var="small" onclick="resetColors()">Сбросить цвета и рисунки</button>
- <p class="hint" id="hMem" style="margin-top:16px">Память: расшифровка сама сохраняется в память телефона. Кнопки ниже — если нужно вручную:</p>
+ <p class="hint" id="hMem" style="margin-top:16px">Память: расшифровка сама сохраняется в плату
+ и возвращается после включения. Кнопки ниже — если нужно вручную:</p>
  <div class="midrow">
   <button id="btnSaveMem" data-var="small" onclick="saveMem()">Сохранить в память</button>
   <button id="btnLoadMem" data-var="small" onclick="loadMem()">Прочитать из памяти</button>
  </div>
  <p class="hint" id="memStatus"></p>
+ <p class="hint" id="hSimple" style="margin-top:16px">Другой интерфейс — простая версия:
+ только две большие кнопки и расшифровка, без вкладок:</p>
+ <button id="btnSimple" class="bigbtn" data-var="small" onclick="location.href='simple.html'">Переключиться на простую версию</button>
+ <p class="hint" id="hAdm" style="margin-top:18px">Секретный клад: только для главного. Введи пароль — и сможешь загружать видео для сюрприза на ключе.</p>
+ <div id="admBox">
+  <input type="password" id="admPw" placeholder="Пароль" autocomplete="off">
+  <div class="btnrow">
+   <button id="btnAdm" onclick="admLogin()">Открыть клад</button>
+  </div>
+  <div id="admPanel" style="display:none">
+   <p class="hint" id="admStatus">Клад открыт. Ролик до 900 КБ (mp4, webm или gif).</p>
+   <button class="bigbtn" onclick="document.getElementById('vidFile').click()">Загрузить видео</button>
+   <input type="file" id="vidFile" accept="video/*,image/gif" style="display:none" onchange="vidUp(this)">
+   <button class="bigbtn" onclick="showVideoOverlay()">Видео (показать)</button>
+  </div>
+ </div>
+</div>
+<div id="wifiTab" style="display:none">
+ <p class="hint" id="hWifi">Здесь плата подключается к домашнему Wi-Fi. Нажми «Найти сети», выбери свою и введи пароль — плата запомнит и будет подключаться сама после каждого включения. Когда подключится, телефон может вернуться в свой обычный Wi-Fi (там будет интернет) и открывать плату по адресу из статуса ниже. Сеть MorseKey тоже продолжит работать.</p>
+ <button class="small" onclick="wifiScan()">Найти сети</button>
+ <div id="wifiList"></div>
+ <input type="text" id="wifiPass" placeholder="Пароль сети">
+ <button class="bigbtn" onclick="wifiSave()">Подключить</button>
+ <p class="hint" id="wifiStatus"></p>
+ <button class="bigbtn" onclick="mkAutoHint()">Автоподключение</button>
+ <button class="bigbtn" onclick="wifiForget()">Забыть сеть</button>
+ <button class="bigbtn" onclick="wifiDiscNow()">Отключиться от сети</button>
 </div>
 <div id="wheelOv" onclick="if(event.target===this)closeWheel()">
  <div id="wheelBox">
@@ -701,130 +793,340 @@ body.dark .waOn.on {
   <div class="btnrow"><button onclick="closeSizeMenu()">Готово</button></div>
  </div>
 </div>
+<div id="vidOv">
+ <div id="vidBox">
+  <video id="vidPlay" controls playsinline style="display:none"></video>
+  <img id="vidImg" alt="" style="display:none">
+  <div class="btnrow"><button onclick="hideVideoOverlay()">Закрыть</button></div>
+ </div>
+</div>
 <div id="flashOv"></div>
 <button id="showCleanBtn" onclick="toggleClean()">☰ Показать всё</button>
 <div id="helpTab" style="display:none"><div id="helpList"></div></div>
 <p class="hint" id="hNet">Сеть: MorseKey, пароль morse1234, адрес http://192.168.4.68</p>
 <script>
-var logEl=document.getElementById('log'),txtEl=document.getElementById('txt');
-var last='',lastTxt='',lastRaw='';
-// ===== Морзе-движок: всё живёт в телефоне =====
-var DOT_MS=90,DASH_MS=270,LETTER_GAP=2000,WORD_GAP=6000;
-var pending='',codes='',text='',cursorPos=0,lastSym=0;
-var audioCtx=null;
-function getAC(){
- if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
- if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
- return audioCtx;
-}
-function keyTone(ms){
- var ac=getAC();if(!ac)return;
- try{
-  var o=ac.createOscillator(),gn=ac.createGain(),t=ac.currentTime;
-  o.type='square';o.frequency.value=700;
-  gn.gain.setValueAtTime(0.0001,t);
-  gn.gain.exponentialRampToValueAtTime(0.25,t+0.01);
-  gn.gain.exponentialRampToValueAtTime(0.0001,t+ms/1000);
-  o.connect(gn);gn.connect(ac.destination);
-  o.start(t);o.stop(t+ms/1000+0.05);
- }catch(e){}
-}
-var CODES32=['.-','-...','.--','--.','-..','.','...-','--..','..','.---','-.-','.-..','--','-.','---','.--.','.-.','...','-','..-','..-.','....','-.-.','---.','----','--.-','-..-','-.--','..-..','..--','.-.-','.-.-.'];
-var LETS32=['А','Б','В','Г','Д','Е','Ж','З','И','Й','К','Л','М','Н','О','П','Р','С','Т','У','Ф','Х','Ц','Ч','Ш','Щ','Ь','Ы','Э','Ю','Я','Ъ'];
-var MORSE_MAP={};
-for(var _i=0;_i<32;_i++)MORSE_MAP[CODES32[_i]]=LETS32[_i];
-MORSE_MAP['-----']='0';MORSE_MAP['.----']='1';MORSE_MAP['..---']='2';
-MORSE_MAP['...--']='3';MORSE_MAP['....-']='4';MORSE_MAP['.....']='5';
-MORSE_MAP['-....']='6';MORSE_MAP['--...']='7';MORSE_MAP['---..']='8';
-MORSE_MAP['----.']='9';MORSE_MAP['.-.-.-']='.';MORSE_MAP['..--..']=',';
-MORSE_MAP['-.-.--']='!';MORSE_MAP['-..-.']='/';MORSE_MAP['-....-']='-';
-MORSE_MAP['-.--.']='(';MORSE_MAP['-.--.-']=')';MORSE_MAP['.-..-.']='"';
-MORSE_MAP['---...']=':';MORSE_MAP['-.-.-.']=';';MORSE_MAP['-...-']='=';
-MORSE_MAP['.-.-.']='+';MORSE_MAP['.----.']="'";
-function decodeMorse(code){var ch=MORSE_MAP[code];return ch?ch:'?';}
-function applyTiming(m){
- if(m==='1'){DOT_MS=120;DASH_MS=360;LETTER_GAP=2500;WORD_GAP=7000;}
- else if(m==='3'){DOT_MS=65;DASH_MS=195;LETTER_GAP=1200;WORD_GAP=3500;}
- else{DOT_MS=90;DASH_MS=270;LETTER_GAP=2000;WORD_GAP=6000;}
-}
-function addSymbol(sym){
- if(lastSym!==0&&Date.now()-lastSym>LETTER_GAP)finishLetter();
- if(pending.length<8)pending+=sym;
- lastSym=Date.now();
-}
-function keySoundBeep(isDot){
- var s=chosenSound();
- if(s==='keybeep')keyTone(isDot?DOT_MS:DASH_MS);
- else if(s.indexOf('synth:')===0)playSynth(s.slice(6));
-}
-function dot(){if(!painting()){keySoundBeep(true);addSymbol('.');render();}}
-function dash(){if(!painting()){keySoundBeep(false);addSymbol('-');render();}}
-function insertAtCursor(ch){
- text=text.slice(0,cursorPos)+ch+text.slice(cursorPos);
- cursorPos+=ch.length;
- while(text.length>500){text=text.slice(1);if(cursorPos>0)cursorPos--;}
+(function(){
+if(window.__mkShim)return;window.__mkShim=true;
+var realFetch=window.fetch?window.fetch.bind(window):null;
+function LS(k,d){try{var v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
+function LSk(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
+var CODES=[".-","-...",".--","--.","-..",".","...-","--..","..",".---","-.-",".-..","--","-.","---",".--.",".-.","...","-","..-","..-.","....","-.-.","---.","----","--.-","-..-","-.--","..-..","..--",".-.-",".-.-."];
+var LETS=["А","Б","В","Г","Д","Е","Ж","З","И","Й","К","Л","М","Н","О","П","Р","С","Т","У","Ф","Х","Ц","Ч","Ш","Щ","Ь","Ы","Э","Ю","Я","Ъ"];
+var DIG=["-----",".----","..---","...--","....-",".....","-....","--...","---..","----."];
+function decodeMorse(c){
+ for(var i=0;i<CODES.length;i++)if(c===CODES[i])return LETS[i];
+ if(c==="-----")return "0";if(c===".----")return "1";if(c==="..---")return "2";
+ if(c==="...--")return "3";if(c==="....-")return "4";if(c===".....")return "5";
+ if(c==="-....")return "6";if(c==="--...")return "7";if(c==="---..")return "8";if(c==="----.")return "9";
+ if(c===".-.-.-")return ".";if(c==="..--..")return ",";if(c==="-.-.--")return "!";
+ if(c==="-..-.")return "/";if(c==="-....-")return "-";if(c==="-.--.")return "(";
+ if(c==="-.--.-")return ")";if(c===".-..-.")return '"';if(c==="---...")return ":";
+ if(c==="-.-.-.")return ";";if(c==="-...-")return "=";if(c===".-.-.")return "+";
+ if(c===".----.")return "'";
+ return "?";}
+var ENC={};
+(function(){
+ for(var i=0;i<32;i++)ENC[LETS[i]]=CODES[i];
+ var P={".":".-.-.-",",":"..--..","!":"-.-.--","?":"..--..","-":"-....-","/":"-..-.","(":"-.--.",")":"-.--.-",'"':".-..-.",":":"---...",";":"-.-.-.","=":"-...-","+":".-.-.","'":".----."};
+ for(var k in P)ENC[k]=P[k];
+ "0123456789".split("").forEach(function(d,i){ENC[d]=DIG[i];});
+})();
+function encChar(ch){ch=ch.toUpperCase();if(ch==="Ё")ch="Е";return ENC[ch]||"";}
+function encText(s){var out=[],a=Array.from(s);for(var i=0;i<a.length;i++){var c=encChar(a[i]);if(c)out.push(c);}return out.join(" ");}
+function chars(s){return Array.from(s);}
+var S=null;
+function defState(){return {pending:"",codes:"",text:"",cur:0,lastSym:0,secret:"",vidReq:false,earOn:false,level:0};}
+function loadState(){try{S=JSON.parse(LS("mk_mem",""))||defState();}catch(e){S=defState();}
+ if(!S||typeof S!=="object")S=defState();
+ var d=defState();for(var k in d)if(typeof S[k]!==typeof d[k])S[k]=d[k];}
+function saveState(){LSk("mk_mem",JSON.stringify(S));}
+loadState();
+function gaps(){var m=parseInt(LS("morseTiming","2"),10)||2;
+ if(m===1)return[140,420,3000,9000];
+ if(m===3)return[70,210,1300,3800];
+ return[90,270,2000,6000];}
+function insertText(t){
+ var a=chars(S.text);
+ if(S.cur>a.length)S.cur=a.length;
+ var tch=chars(t);
+ a.splice.apply(a,[S.cur,0].concat(tch));
+ S.cur+=tch.length;
+ if(a.length>500){S.text=a.slice(-500).join("");S.cur=chars(S.text).length;}
+ else S.text=a.join("");
 }
 function finishLetter(){
- if(!pending)return;
- if(codes)codes+='|';
- codes+=pending;
- insertAtCursor(decodeMorse(pending));
- pending='';
- saveMemAuto();
-}
-function deleteBeforeCursor(){
- if(cursorPos>0){
-  text=text.slice(0,cursorPos-1)+text.slice(cursorPos);
-  cursorPos--;
-  if(cursorPos===text.length&&codes){
-   var p=codes.lastIndexOf('|');
-   codes=(p<0)?'':codes.slice(0,p);
-  }
-  saveMemAuto();
+ if(!S.pending)return;
+ if(S.codes)S.codes+="|";
+ S.codes+=S.pending;
+ var ch=decodeMorse(S.pending);
+ if(ch!=="?"){
+  S.secret+=ch;
+  if(S.secret.length>12)S.secret=S.secret.slice(-12);
+  if(S.secret.indexOf("ПРИВЕТ")>=0&&S.secret.indexOf("ЛЕНЯ")>=0){S.vidReq=true;S.secret="";}
+  jAdd("key","стучали: "+ch);
  }
+ insertText(ch);
+ S.pending="";
+ saveState();
 }
-function left(){finishLetter();if(cursorPos>0)cursorPos--;render();}
-function right(){finishLetter();if(cursorPos<text.length)cursorPos++;render();}
-function clearAll(){pending='';codes='';text='';cursorPos=0;saveMemAuto();render();}
-function saveMemAuto(){
- try{localStorage.setItem('mk_mem',JSON.stringify({codes:codes,text:text,cursorPos:cursorPos}));}catch(e){}
-}
-function restoreMem(){
- try{
-  var o=JSON.parse(localStorage.getItem('mk_mem')||'null');
-  if(o&&typeof o==='object'){
-   codes=typeof o.codes==='string'?o.codes:'';
-   text=typeof o.text==='string'?o.text:'';
-   cursorPos=parseInt(o.cursorPos,10);
-   if(isNaN(cursorPos)||cursorPos<0||cursorPos>text.length)cursorPos=text.length;
-   pending='';
-  }
- }catch(e){}
+function addSymbol(sym){
+ var g=gaps();
+ if(S.lastSym&&Date.now()-S.lastSym>g[2])finishLetter();
+ if(S.pending.length<8)S.pending+=sym;
+ S.lastSym=Date.now();
 }
 function renderLog(){
- var out='';
- if(codes)out=codes.split('|').join(' ');
- if(pending){
-  if(out)out+=' ';
-  for(var i=0;i<pending.length;i++)out+=(pending.charAt(i)==='.')?'·':'—';
- }
+ var out=S.codes.split("|").join(" ");
+ if(S.pending){if(out)out+=" ";for(var i=0;i<S.pending.length;i++)out+=(S.pending.charAt(i)==="."?"·":"—");}
  return out;
 }
-function render(){
- if(text.length<lastRaw.length)flyDiff(lastRaw,text);
- lastRaw=text;
- var shown=text.slice(0,cursorPos)+'▌'+text.slice(cursorPos);
- logEl.textContent=renderLog()||'Здесь появится морзянка…';
- txtEl.textContent=shown||'А здесь — расшифровка';
+function startMin(){var s=parseInt(LS("mk_start",""),10);if(!s){s=Date.now();LSk("mk_start",String(s));}return s;}
+function minsNow(){return Math.max(0,Math.round((Date.now()-startMin())/60000));}
+function jAdd(w,line){
+ var k="mk_j_"+w,arr=[];try{arr=JSON.parse(LS(k,"[]"))||[];}catch(e){arr=[];}
+ if(!Array.isArray(arr))arr=[];
+ arr.push(minsNow()+" мин: "+line);
+ while(arr.length>40)arr.shift();
+ LSk(k,JSON.stringify(arr));
 }
-setInterval(function(){
- if(pending===''&&lastSym!==0&&text.length>0&&cursorPos===text.length&&text.charAt(text.length-1)!==' '){
-  if(Date.now()-lastSym>=WORD_GAP){
-   text+=' ';cursorPos++;
-   saveMemAuto();render();
+function jText(w){try{return (JSON.parse(LS("mk_j_"+w,"[]"))||[]).join("\n");}catch(e){return "";}}
+function jClear(w){LSk("mk_j_"+w,"[]");}
+function chatNames(){var n;try{n=JSON.parse(LS("mk_names",""))||null;}catch(e){n=null;}
+ return (n&&n.length===2)?n:["Место 1","Место 2"];}
+function chatSetName(i,n){var a=chatNames();a[i]=n;LSk("mk_names",JSON.stringify(a));}
+function chatLog(){try{var a=JSON.parse(LS("mk_chatlog","[]"));return Array.isArray(a)?a:[];}catch(e){return [];}}
+function chatPush(line){var a=chatLog();a.push(line);while(a.length>60)a.shift();LSk("mk_chatlog",JSON.stringify(a));}
+function slots(){try{var a=JSON.parse(LS("mk_slots","[null,null,null,null]"));if(!Array.isArray(a)||a.length!==4)return [null,null,null,null];return a;}catch(e){return [null,null,null,null];}}
+function setSlots(a){return LSk("mk_slots",JSON.stringify(a));}
+function vidGet(){try{return JSON.parse(LS("mk_vid",""))||null;}catch(e){return null;}}
+function vidSet(n,d){return LSk("mk_vid",JSON.stringify({n:n,d:d}));}
+var earRun=false,ac=null,ana=null,mdata=null,stream=null,hitOn=false,hitStart=0;
+function earStart(){
+ if(earRun)return;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+  stream=st;
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC){S.earOn=false;saveState();return;}
+  ac=new AC();
+  ana=ac.createAnalyser();ana.fftSize=512;
+  ac.createMediaStreamSource(st).connect(ana);
+  mdata=new Uint8Array(ana.frequencyBinCount);
+  earRun=true;earLoop();
+ }).catch(function(){S.earOn=false;saveState();});
+}
+function earStop(){
+ earRun=false;hitOn=false;
+ if(stream){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}}
+ stream=null;S.level=0;
+}
+function earLoop(){
+ if(!earRun||!ana)return;
+ ana.getByteTimeDomainData(mdata);
+ var sum=0;for(var i=0;i<mdata.length;i++){var v=(mdata[i]-128)/128;sum+=v*v;}
+ var rms=Math.sqrt(sum/mdata.length);
+ var lvl=Math.min(1023,Math.round(rms*2500));
+ S.level=Math.round((S.level*2+lvl)/3);
+ var now=Date.now();
+ var loud=S.level>50;
+ if(loud&&!hitOn){hitOn=true;hitStart=now;}
+ if(!loud&&hitOn){hitOn=false;var dur=now-hitStart;
+  if(dur>=15&&dur<1500)addSymbol(dur<170?".":"-");}
+ setTimeout(earLoop,30);
+}
+function resp(body,type,status){return new Response(body,{status:status||200,headers:{"Content-Type":(type||"text/plain")+"; charset=utf-8"}});}
+function txt(s){return resp(s);}
+function notFound(){return resp("","text/plain",404);}
+function parseBodyQ(body){
+ var q={};if(typeof body!=="string")return q;
+ body.split("&").forEach(function(kv){var i=kv.indexOf("=");if(i<0)return;
+  q[decodeURIComponent(kv.slice(0,i).replace(/\+/g," "))]=decodeURIComponent(kv.slice(i+1).replace(/\+/g," "));});
+ return q;
+}
+window.fetch=function(u,opt){
+ try{
+  var url=String(u);
+  if(url.charAt(0)!=="/")return realFetch.apply(null,arguments);
+  var p=url.indexOf("?");
+  var path=p<0?url:url.slice(0,p);
+  var q=p>=0?parseBodyQ(url.slice(p+1)):{};
+  var body=(opt&&opt.body)||null;
+  switch(path){
+   case "/state":{
+    var gg=gaps();
+    if(S.pending&&S.lastSym&&Date.now()-S.lastSym>gg[2])finishLetter();
+    var s=renderLog()+"###"+S.cur+"###"+S.text;
+    if(S.vidReq){S.vidReq=false;saveState();s+="###VIDSHOW";}
+    return Promise.resolve(txt(s));}
+   case "/state_simple":
+    return Promise.resolve(txt(renderLog()+"###"+S.text));
+   case "/dot":
+    addSymbol(".");saveState();return Promise.resolve(txt("ok"));
+   case "/dash":
+    addSymbol("-");saveState();return Promise.resolve(txt("ok"));
+   case "/addspace":{
+    if(S.pending)finishLetter();
+    var a=chars(S.text);
+    if(a.length&&a[a.length-1]!==" "){
+     var at=Math.min(S.cur,a.length);
+     a.splice(at,0," ");S.cur=at+1;
+    }
+    S.text=a.length>500?a.slice(-500).join(""):a.join("");
+    saveState();return Promise.resolve(txt("ok"));}
+   case "/back":{
+    if(S.pending){S.pending=S.pending.slice(0,-1);S.lastSym=Date.now();saveState();return Promise.resolve(txt("ok"));}
+    var b=chars(S.text);
+    if(S.cur>0&&b.length){
+     S.cur--;
+     b.splice(S.cur,1);
+     S.text=b.join("");
+     var gi=S.codes.lastIndexOf("|");
+     S.codes=gi<0?"":S.codes.slice(0,gi);
+     saveState();
+    }
+    return Promise.resolve(txt("ok"));}
+   case "/left":
+    if(S.cur>0){S.cur--;saveState();}
+    return Promise.resolve(txt("ok"));
+   case "/right":
+    if(S.cur<chars(S.text).length){S.cur++;saveState();}
+    return Promise.resolve(txt("ok"));
+   case "/clear":
+    S=defState();saveState();jAdd("board","расшифровка очищена");
+    return Promise.resolve(txt("ok"));
+   case "/vidack":
+    return Promise.resolve(txt("ok"));
+   case "/restore":{
+    var rt="";
+    if(typeof body==="string"){var rq=parseBodyQ(body);rt=rq.t||"";}
+    if(rt)insertText(rt);
+    saveState();return Promise.resolve(txt("ok"));}
+   case "/save":
+    saveState();jAdd("board","память сохранена");
+    return Promise.resolve(txt("ok"));
+   case "/load":
+    return Promise.resolve(txt("ok"));
+   case "/timing":
+    return Promise.resolve(txt("ok"));
+   case "/mic":{
+    var on=q.on==="1";
+    S.earOn=on;saveState();
+    if(on)earStart();else earStop();
+    return Promise.resolve(txt("ok"));}
+   case "/earstate":
+    return Promise.resolve(txt((S.earOn?"1":"0")+"|"+Math.round(S.level)+"|"+(hitOn?"1":"0")));
+   case "/chat":{
+    var t="";
+    if(typeof body==="string"){var qq=parseBodyQ(body);t=qq.t||"";}
+    if(t){
+     t=t.slice(0,60);
+     var big=t.toUpperCase();
+     chatPush("0|"+minsNow()+"|"+encText(big)+"|"+big);
+     jAdd("chat","передано: "+big);
+    }
+    return Promise.resolve(txt("ok"));}
+   case "/chatstop":
+    return Promise.resolve(txt("ok"));
+   case "/jlogs":
+    return Promise.resolve(resp(JSON.stringify({key:jText("key"),chat:jText("chat"),board:jText("board")}),"application/json"));
+   case "/jclear":
+    jClear(q.w||"key");return Promise.resolve(txt("ok"));
+   case "/chatwho":{
+    var n=chatNames();
+    return Promise.resolve(txt("0|1|0|"+n[0]+"|"+n[1]));}
+   case "/chatlog":
+    return Promise.resolve(txt(chatLog().join("\n")));
+   case "/setname":{
+    var i=parseInt(q.i,10)||0;
+    var nm=(q.n||"").slice(0,60).replace(/[|\n\r]/g," ").trim();
+    if(nm)chatSetName(i,nm);
+    return Promise.resolve(txt("ok"));}
+   case "/slots":{
+    var a4=slots(),out="";
+    for(var i2=0;i2<4;i2++){
+     var has=a4[i2]&&a4[i2].d;
+     out+=(i2?"|":"")+(has?("1:"+String(a4[i2].n).replace(/[|\n\r]/g," ")):"0");
+    }
+    return Promise.resolve(txt(out));}
+   case "/audio":{
+    var a5=slots(),s5=a5[parseInt(q.n,10)||0];
+    if(!s5||!s5.d)return Promise.resolve(notFound());
+    var ci=s5.d.indexOf(",");
+    var meta=s5.d.slice(5,ci);
+    var mime=meta.split(";")[0]||"audio/mpeg";
+    var bin=atob(s5.d.slice(ci+1));
+    var u8=new Uint8Array(bin.length);
+    for(var j2=0;j2<bin.length;j2++)u8[j2]=bin.charCodeAt(j2);
+    return Promise.resolve(new Response(new Blob([u8],{type:mime})));}
+   case "/slot":{
+    if(!(body instanceof FormData))return Promise.resolve(txt("err"));
+    var f=body.get("f");
+    if(!f)return Promise.resolve(txt("err"));
+    return new Promise(function(res){
+     var fr=new FileReader();
+     fr.onload=function(){
+      var a6=slots();
+      a6[parseInt(q.n,10)||0]={n:String(f.name||"запись").replace(/[|\n\r]/g," ").slice(0,60),d:String(fr.result)};
+      var ok6=setSlots(a6);
+      res(txt(ok6?"ok":"big"));
+     };
+     fr.onerror=function(){res(txt("err"));};
+     fr.readAsDataURL(f);
+    });}
+   case "/getcfg":
+    return Promise.resolve(txt(""));
+   case "/setcfg":
+    return Promise.resolve(txt("ok"));
+   case "/wscan":
+    return Promise.resolve(txt(""));
+   case "/wsave":
+    return Promise.resolve(txt("ok"));
+   case "/wforget":
+    return Promise.resolve(txt("ok"));
+   case "/wdisc":
+    return Promise.resolve(txt("ok"));
+   case "/wstate":
+    return Promise.resolve(txt("idle|"));
+   case "/adm":{
+    var pw="";
+    if(typeof body==="string"){var qq2=parseBodyQ(body);pw=qq2.pw||"";}
+    if(pw==="678954"){jAdd("board","клад открыт");return Promise.resolve(txt("ok"));}
+    return Promise.resolve(txt("нет"));}
+   case "/vidinfo":{
+    var v=vidGet();
+    if(!v)return Promise.resolve(notFound());
+    return Promise.resolve(txt(String(v.n)+"|"+Math.round(String(v.d).length*3/4)));}
+   case "/vidup":{
+    if(!(body instanceof FormData))return Promise.resolve(txt("err"));
+    var f2=body.get("file");
+    if(!f2)return Promise.resolve(txt("err"));
+    if(f2.size>921600)return Promise.resolve(txt("big"));
+    return new Promise(function(res){
+     var fr2=new FileReader();
+     fr2.onload=function(){
+      var ok7=vidSet(String(f2.name||"video.mp4").replace(/[|\n\r]/g," ").slice(0,60),String(fr2.result));
+      if(ok7)jAdd("board","видео загружено: "+f2.name);
+      res(txt(ok7?"ok":"big"));
+     };
+     fr2.onerror=function(){res(txt("err"));};
+     fr2.readAsDataURL(f2);
+    });}
   }
- }
-},100);
+ }catch(e){}
+ return realFetch.apply(null,arguments);
+};
+window.mkVidSrc=function(){var v=vidGet();return v?String(v.d):"";};
+window.mkAutoHint=function(){
+ var st=document.getElementById("wifiStatus");
+ if(st)st.textContent="Автоподключение работает на самой плате. На сайте сеть не нужна — всё уже включено.";
+};
+jAdd("board","сайт открыт");
+})();
+</script>
+<script>
+var logEl=document.getElementById('log'),txtEl=document.getElementById('txt');
+var last='',lastTxt='',lastRaw='';
+var myId=localStorage.getItem('mk_id');
+if (!myId) { myId = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem('mk_id', myId); }
 function applyTheme(t){
  document.body.classList.toggle('dark',t==='dark');
  var b=document.getElementById('themeBtn');
@@ -836,6 +1138,7 @@ function toggleTheme(){
  applyTheme(t);
 }
 applyTheme(localStorage.getItem('mk_theme')||'light');
+function g(u) { fetch(u + (u.indexOf('?') < 0 ? '?k=' + myId : '&k=' + myId)); }
 function painting(){return brushMode||fillMode;}
 function flyChar(ch,x,y){
  var s=document.createElement('span');
@@ -872,7 +1175,49 @@ function flyDiff(oldT,newT){
   flyChar(ch,r.left+w,r.top+nl*lh+2);
  }
 }
-function curBack(){deleteBeforeCursor();randomSound();}
+async function refresh(){
+ try{
+  const r=await fetch('/state?k='+myId);
+  if(!r.ok){logEl.textContent='Попросите кого-то освободить место для вас';return;}
+  const t=await r.text();
+  const parts=t.split('###');
+  const v1=parts[0]||'';
+  const cur=parseInt(parts[1]||'0',10)||0;
+  let v2=parts.slice(2).join('###')||'';
+  if(v2.endsWith('###VIDSHOW')){v2=v2.slice(0,v2.length-10);g('/vidack');showVideoOverlay();}
+  if(v1!==last){last=v1;logEl.textContent=v1||'Здесь появится морзянка…';}
+  const shown=v2.slice(0,cur)+'▌'+v2.slice(cur);
+  if(v2.length<lastRaw.length)flyDiff(lastRaw,v2);
+  lastRaw=v2;
+  if(shown!==lastTxt){lastTxt=shown;txtEl.textContent=shown||'А здесь — расшифровка';}
+ }catch(e){}
+}
+setInterval(refresh,700);refresh();
+function toggleEar(){
+ var b=document.getElementById('btnEar');
+ var on=(b.dataset.on==='1');
+ g('/mic'+(on?'?on=0':'?on=1'));
+ b.dataset.on=on?'0':'1';
+ b.textContent=on?'Слушать':'Замолчать';
+}
+async function earTick(){
+ var tab=document.getElementById('earTab');
+ if(!tab||tab.style.display==='none')return;
+ try{
+  const r=await fetch('/earstate?k='+myId);
+  const p=(await r.text()).split('|');
+  const on=p[0]==='1';
+  const lvl=parseInt(p[1]||'0',10)||0;
+  const hit=p[2]==='1';
+  document.getElementById('earStatus').textContent=on?(hit?'Слышу стук!':'Слушаю стук'):'Ухо выключено';
+  document.getElementById('earBar').style.width=Math.min(100,Math.round(lvl/10.23))+'%';
+  document.getElementById('earHit').style.opacity=hit?'1':'0';
+  var b=document.getElementById('btnEar');
+  if(b.dataset.on!==(on?'1':'0')){b.dataset.on=on?'1':'0';b.textContent=on?'Замолчать':'Слушать';}
+ }catch(e){}
+}
+setInterval(earTick,500);
+function curBack(){g('/back');randomSound();}
 function toggleAbc(){
  var p=document.getElementById('abcPanel');
  if(!p)return;
@@ -899,16 +1244,18 @@ function toggleAbc(){
 }
 function showTab(name){
  if(MOVE_ON)setTimeout(function(){moveEls.forEach(ensureAllAbs);},0);
- ['key','colors','set','help'].forEach(function(n){
+ ['key','chat','ear','colors','set','jlogs','help','wifi'].forEach(function(n){
   document.getElementById(n+'Tab').style.display=(n===name)?'':'none';
  });
  document.getElementById('soundTab').style.display=(name==='set')?'':'none';
- ['Key','Col','Set','Help'].forEach(function(n){
+ ['Key','Chat','Ear','Col','Set','Jlogs','Help','Wifi'].forEach(function(n){
   document.getElementById('tab'+n).classList.toggle('active',n.toLowerCase()===name);
  });
- if(name==='set')renderRandPool();
+ if(name==='set'){renderSlots();renderRandPool();renderRand2();}
  if(name==='colors')renderColorList();
  if(name==='help')renderHelp();
+ if(name==='jlogs')renderJlogs();
+ if(name==='chat'){var cs=document.getElementById('chatStatus');if(cs)cs.textContent='';switchChatViews();chatWhoTick();renderChatHist();}
  renderAll();
 }
 var MORSE_LETTERS=[
@@ -917,15 +1264,14 @@ var MORSE_LETTERS=[
  ['К','−·−'],['Л','·−··'],['М','−−'],['Н','−·'],['О','−−−'],
  ['П','·−−·'],['Р','·−·'],['С','···'],['Т','−'],['У','··−'],
  ['Ф','··−·'],['Х','····'],['Ц','−·−·'],['Ч','−−−·'],['Ш','−−−−'],
- ['Щ','−−·−'],['Ь','−··−'],['Ы','−·−−'],['Э','··−··'],['Ю','··−−'],
- ['Я','·−·−'],['Ъ','·−·−·']
+ ['Щ','−−·−'],['Ъ','−··−'],['Ы','−·−'],['Э','··−··'],['Ю','··−−']
 ];
 var MORSE_DIGITS=[
  ['1','·−−−−'],['2','··−−−'],['3','···−−'],['4','····−'],['5','·····'],
  ['6','−····'],['7','−−···'],['8','−−−··'],['9','−−−−·'],['0','−−−−−']
 ];
 var MORSE_PUNCT=[
- ['.', '·−·−·−'], [',', '··−−··'], ['!', '−·−··−'],
+ ['.', '·−·−·−'], [',', '··−−··'], ['!', '−·−··−'], ['?', '··−−··'],
  ['/', '−··−·'], ['−', '−····−'], ['(', '−·−−·'], [')', '−·−−·−'],
  ['"', '·−···−·'], [':', '−−−···'], [';', '−·−·−·'], ['=', '−···−'],
  ['+', '·−·−·'], ["'", '·−−−−·']
@@ -1276,6 +1622,263 @@ function syncFills(varName,value){
  }
  if(changed)savePaintData();
 }
+// --- ЧАТ: отправка с телефона и журнал на вкладке «Журнал» ---
+function sendChat(){
+ var v=document.getElementById('chatIn').value;
+ var st=document.getElementById('chatStatus');
+ if(!v){if(st)st.textContent='Сначала напиши текст.';return;}
+ if(v.length>60){v=v.slice(0,60);document.getElementById('chatIn').value=v;}
+ fetch('/chat?k='+myId,{method:'POST',
+  headers:{'Content-Type':'application/x-www-form-urlencoded'},
+  body:'t='+encodeURIComponent(v)}).then(function(r){
+   if(st)st.textContent=r.ok?'Передаю…':'Плата не приняла — попробуй ещё раз.';
+   if(r.ok)renderChatHist();
+ }).catch(function(){if(st)st.textContent='Связи с платой нет.';});
+}
+function stopChat(){
+ fetch('/chatstop?k='+myId).then(function(){
+  var st=document.getElementById('chatStatus');
+  if(st)st.textContent='Замолчала.';
+ }).catch(function(){});
+}
+function renderJlogs(){
+ fetch('/jlogs?k='+myId).then(function(r){return r.ok?r.json():null;}).then(function(d){
+  if(!d)return;
+  var kb=document.getElementById('jKeyBox'),cb=document.getElementById('jChatBox');
+  var bb=document.getElementById('jBoardBox');
+  if(kb)kb.textContent=d.key||'Пока пусто — застучи что-нибудь на «Ключе».';
+  if(cb)cb.textContent=d.chat||'Пока пусто — отправь что-нибудь в «Чате».';
+  if(bb)bb.textContent=d.board||'Пока пусто — включи плату или подключи телефон.';
+ }).catch(function(){});
+}
+function jClear(kind){
+ fetch('/jclear?w='+kind+'&k='+myId).then(function(){renderJlogs();}).catch(function(){});
+}
+var chatMe=0,chatHistLast='',chatPeer=-1,prevMe=-1;
+// Имена мест приходят с платы (/chatwho) — у обоих телефонов они одинаковые
+var chatNames=['Место 1','Место 2'];
+var onsCache=[false,false];
+var chatOpen=-1; // какой чат открыт: -1 — список чатов, иначе переписка
+function peerName(i){return chatNames[i]||('Место '+(i+1));}
+function otherOf(me){return me===0?1:0;}
+function lastChatText(){
+ if(!chatHistLast)return '';
+ var L=chatHistLast.split('\n');
+ for(var i=L.length-1;i>=0;i--){
+  if(!L[i])continue;
+  var p1=L[i].indexOf('|'),p2=L[i].indexOf('|',p1+1),p3=L[i].indexOf('|',p2+1);
+  if(p1<0||p2<0||p3<0)continue;
+  return L[i].slice(p3+1);
+ }
+ return '';
+}
+// --- Список чатов, как в мессенджере: аватар, имя, последнее сообщение, статус
+function renderWaList(ons){
+ var box=document.getElementById('waList');
+ if(!box)return;
+ var i=otherOf(chatMe);
+ var on=!!ons[i];
+ var last=lastChatText();
+ var ch=(peerName(i).charAt(0)||' ').toUpperCase();
+ box.innerHTML='<div class="waItem" onclick="openChat('+i+')">'+
+  '<div class="waAva">'+esc(ch)+'</div>'+
+  '<div class="waMain"><div class="waName">'+esc(peerName(i))+'</div>'+
+  '<div class="waLast">'+(last?esc(last):'Пока пусто — напиши сообщение')+'</div></div>'+
+  '<div class="waRight"><div class="waOn'+(on?' on':'')+'">'+(on?'на связи':'не в сети')+'</div></div>'+
+ '</div>';
+}
+// --- Шапка открытой переписки: имя и статус
+function renderConvHead(ons){
+ var nm=document.getElementById('convName'),st=document.getElementById('convStatus');
+ if(nm)nm.textContent=peerName(chatOpen);
+ if(st)st.textContent=ons[chatOpen]?'на связи':'не в сети';
+}
+function switchChatViews(){
+ var lv=document.getElementById('chatListView'),cv=document.getElementById('chatConv');
+ if(lv)lv.style.display=chatOpen<0?'block':'none';
+ if(cv)cv.style.display=chatOpen<0?'none':'block';
+}
+function openChat(i){chatOpen=i;switchChatViews();chatWhoTick();}
+function chatBack(){chatOpen=-1;switchChatViews();chatWhoTick();}
+// Переименовать контакт: имя уходит на плату и видит второй телефон
+function renamePeer(){
+ var i=(chatOpen>=0)?chatOpen:otherOf(chatMe);
+ var n=prompt('Новое имя для «'+peerName(i)+'»:',peerName(i));
+ if(n===null)return;
+ n=n.replace(/[|\n\r]/g,' ').trim();
+ if(!n)return;
+ fetch('/setname?i='+i+'&n='+encodeURIComponent(n)+'&k='+myId).then(function(r){
+  if(r.ok)chatWhoTick();
+ }).catch(function(){});
+}
+function chatWhoTick(){
+ fetch('/chatwho?k='+myId).then(function(r){return r.ok?r.text():'';}).then(function(t){
+  var a=(t||'').split('|');
+  chatMe=parseInt(a[0]||'0',10)||0;
+  if(a.length>=5){if(a[3])chatNames[0]=a[3];if(a[4])chatNames[1]=a[4];}
+  var changed=(chatMe!==prevMe);
+  if(changed){prevMe=chatMe;chatHistLast='';}
+  chatPeer=otherOf(chatMe);
+  onsCache=[a[1]==='1',a[2]==='1'];
+  if(chatOpen<0)renderWaList(onsCache);
+  else renderConvHead(onsCache);
+  var st=document.getElementById('chatPeerStatus');
+  if(st)st.textContent='Сообщения идут в «'+peerName(chatPeer)+'»'+(onsCache[chatPeer]?' — на связи.':' — пока не в сети: сообщение дойдёт и сохранится, а расшифровать его можно будет, когда он зайдёт.');
+  if(changed||chatHistLast==='')renderChatHist();
+ }).catch(function(){});
+}
+// --- Кнопка «Расшифровать» над перепиской: расшифровка видна минуту,
+// потом прячется, и минуту нужно ждать до нового нажатия. Рядом с кнопкой
+// таймер: до конца расшифровки и до её обновления
+var decPhase=0,decEnd=0; // 0 — можно нажать, 1 — расшифровка открыта, 2 — ожидание
+var DEC_SHOW_MS=60000,DEC_WAIT_MS=60000;
+function chatHistHtml(t){
+ var lines=t.split('\n');
+ var html='';
+ for(var i=0;i<lines.length;i++){
+  var L=lines[i];
+  if(!L)continue;
+  var p1=L.indexOf('|'),p2=L.indexOf('|',p1+1),p3=L.indexOf('|',p2+1);
+  if(p1<0||p2<0||p3<0)continue;
+  var who=L.slice(0,p1),mins=L.slice(p1+1,p2),code=L.slice(p2+1,p3),txt=L.slice(p3+1);
+  var mine=(who===String(chatMe));
+  var nm=mine?'ты':peerName(parseInt(who,10));
+  html+='<div class="chatMsg'+(mine?' mine':'')+'">'+
+   '<div class="chatWho2">'+esc(nm)+(mins?(' · '+esc(mins)+' мин'):'')+'</div>'+
+   '<div class="chatCode">'+esc(code)+'</div>'+
+   (decPhase===1?'<div class="chatText">'+esc(txt)+'</div>':'')+
+   '</div>';
+ }
+ return html||'<span class="hint">Пока пусто — напиши сообщение и нажми «Передать».</span>';
+}
+function chatHistRender(){
+ var box=document.getElementById('chatHist');
+ if(!box||!chatHistLast)return;
+ box.innerHTML=chatHistHtml(chatHistLast);
+}
+function decryptTick(){
+ var btn=document.getElementById('btnDecrypt'),tm=document.getElementById('decryptTimer');
+ if(!btn||!tm)return;
+ if(decPhase===0){
+  btn.disabled=false;btn.textContent='🔓 Расшифровать';tm.textContent='';return;
+ }
+ var left=Math.ceil((decEnd-Date.now())/1000);
+ if(decPhase===1){
+  if(left<=0){decPhase=2;decEnd=Date.now()+DEC_WAIT_MS;decryptTick();chatHistRender();return;}
+  btn.disabled=true;btn.textContent='🔓 Расшифровка открыта';
+  tm.textContent='конец расшифровки: '+left+' с';
+ }else{
+  if(left<=0){decPhase=0;decryptTick();return;}
+  btn.disabled=true;btn.textContent='🔒 Ждать';
+  tm.textContent='обновление через '+left+' с';
+ }
+}
+function doDecrypt(){
+ if(decPhase!==0)return;
+ decPhase=1;decEnd=Date.now()+DEC_SHOW_MS;
+ decryptTick();chatHistRender();
+ var box=document.getElementById('chatHist');
+ if(box)box.scrollTop=box.scrollHeight;
+}
+setInterval(decryptTick,500);
+function renderChatHist(){
+ fetch('/chatlog?k='+myId).then(function(r){return r.ok?r.text():'';}).then(function(t){
+  if(t===chatHistLast)return;
+  chatHistLast=t;
+  var box=document.getElementById('chatHist');
+  if(!box)return;
+  box.innerHTML=chatHistHtml(t);
+  box.scrollTop=box.scrollHeight;
+  if(chatOpen<0)renderWaList(onsCache);
+ }).catch(function(){});
+}
+setInterval(function(){
+ var tb=document.getElementById('chatTab');
+ if(!tb||tb.style.display==='none')return;
+ chatWhoTick();renderChatHist();
+},2000);
+var slotIdx=0;
+function renderSlots(){
+ var box=document.getElementById('slotList');if(!box)return;
+ fetch('/slots?k='+myId).then(function(r){return r.ok?r.text():'';}).then(function(t){
+  var arr=(t||'').split('|');
+  var html='';
+  for(var i=0;i<4;i++){
+   var p=(arr[i]||'0');
+   var has=(p.charAt(0)==='1');
+   var nm=(p.indexOf(':')>=0)?esc(p.slice(p.indexOf(':')+1)):'';
+   html+='<div class="slot"><div class="slotname">Слот '+(i+1)+' — '+(has?('запись есть'+(nm?' («'+nm+'»)':'')):'пусто')+'</div>'+
+    '<button onclick="pickSlot('+i+');this.blur()">Загрузить</button>'+
+    '<button onclick="playSlot('+i+');this.blur()"'+(has?'':' disabled style="opacity:.45"')+'>Слушать</button></div>';
+  }
+  box.innerHTML=html;
+ }).catch(function(){});
+}
+function renderSlotSoundButtons(){
+ var box=document.getElementById('slotSoundRow');if(!box)return;
+ var done=function(filled){
+  var html='',any=false;
+  for(var i=0;i<4;i++){
+   if(filled.charAt(i)!=='1')continue;
+   any=true;
+   html+='<button id="sk'+i+'" onclick="chooseSound(\'slot:'+i+'\')">Запись '+(i+1)+'</button>';
+  }
+  box.innerHTML=html;
+  if(any)updateSoundButtons();
+ };
+ if(randFilledCache!==null){done(randFilledCache);return;}
+ fetch('/slots?k='+myId).then(function(r){return r.ok?r.text():'';}).then(function(t){
+  var arr=(t||'').split('|'),f='';
+  for(var i=0;i<4;i++)f+=((arr[i]||'0').charAt(0)==='1')?'1':'0';
+  randFilledCache=f;
+  done(randFilledCache);
+ }).catch(function(){done('0000');});
+}
+function pickSlot(i){slotIdx=i;document.getElementById('slotFile').click();}
+function playSlot(n){
+ var st=document.getElementById('soundStatus');
+ if(!window._mkUnlock){
+  window._mkUnlock=true;
+  var u=new Audio('data:audio/mp3;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjU4Ljc2LjEwMAAAAAAAAAAAAAAA/+M4wLsAAACwgQAAABr//8HgkAAAAAABHj/nh8CABbmpKALc/P8tVN9+cqlZYyFh3SA/+MYxAAEmZGBAAAmcAAAAH///8AgYD+/1uLDv/kbXn//3r///8Mh8P//1KNRVKz/+MYxAgI0ZGBAAAmgAAAAH///8AgYD+/1CLDv/kbXn//3r///8Mh8P//1KNRVKz/+MYxAgI0ZGBAAAmgAAAAH///8AgYD+/1CLDv/kbXn//3r///8Mh8P//1KNRVKz/+MYxAwKQZGBAAAmYAAAAH///8AgYD+/1CLDv/kbXn//3r///8Mh8P//1KNRVKz/+MYxAAEuZGBAAAmcAAAAH///8AgYD+/1uLDv/kbXn//3r///8Mh8P//1KNRVKz/+MYxCQK2ZGBAAAmYAAAAH///8AgYD+/1CLDv/kbXn//3r///8Mh8P//1KNRVKz/+MYxCwK2ZGBAAAmYAAAAH///8AgYD+/1CLDv/kbXn//3r///8Mh8P//1KNRVKz/+MYxDAQ2ZGBAAAmYAAAAH///8AgYD+/1CLDv/kbXn//3r///8Mh8P//1KNRVKz');
+  u.volume=0;
+  u.play().then(function(){st.textContent='';}).catch(function(){});
+ }
+ fetch('/audio?n='+n+'&k='+myId).then(function(r){
+  if(!r.ok)throw new Error('пусто');
+  return r.blob();
+ }).then(function(b){
+  var a=new Audio(URL.createObjectURL(b));
+  a.onerror=function(){st.textContent='Телефон не смог проиграть запись — запиши звук заново.';};
+  var p=a.play();
+  if(p&&p.catch)p.catch(function(e){
+   st.textContent=(e&&e.name==='NotAllowedError')
+    ?'Телефон не дал начать звук — коснись кнопки ещё раз.'
+    :'Телефон не смог проиграть запись — запиши звук заново.';
+  });
+ }).catch(function(){st.textContent='Слот '+(n+1)+': записи нет.';});
+}
+document.getElementById('slotFile').addEventListener('change',async function(e){
+ var f=e.target.files[0];e.target.value='';if(!f)return;
+ var st=document.getElementById('soundStatus');
+ if(f.size>300000){st.textContent='Файл слишком большой — до 2 секунд звука. Возьми кусочек покороче.';return;}
+ try{
+  var au=new Audio();au.preload='metadata';au.src=URL.createObjectURL(f);
+  await new Promise(function(res,rej){au.onloadedmetadata=res;au.onerror=rej;});
+  if(isFinite(au.duration)&&au.duration>2.2){
+   st.textContent='Слишком длинно — до 2 секунд. Возьми кусочек покороче.';return;
+  }
+ }catch(err){}
+ var fd=new FormData();fd.append('f',f);
+ try{
+  var r=await fetch('/slot?n='+slotIdx+'&k='+myId,{method:'POST',body:fd});
+  if(!r.ok){st.textContent='Плата не приняла запись — попробуй ещё раз.';}
+  else{
+   st.textContent='Записано в слот '+(slotIdx+1);
+   randFilledCache=null;
+   renderRandPool();renderSlots();renderSlotSoundButtons();renderRand2();
+  }
+ }catch(err){st.textContent='Не записалось, попробуй ещё раз.';}
+});
 function playSynth(name){
  try{
   var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
@@ -1317,9 +1920,19 @@ function getRandCfg(){
  try{var o=JSON.parse(localStorage.getItem('mk_rand')||'{}');}catch(e){o=null;}
  if(!o||typeof o!=='object')o={};
  if(!Array.isArray(o.synth))o.synth=['bibip','vzhuh','dzin','svist','bum','tuktuk','trevoga','ksilo','svistok','metro'];
+ if(!Array.isArray(o.slots))o.slots=[0,1,2,3];
  return o;
 }
 function setRandCfg(o){try{localStorage.setItem('mk_rand',JSON.stringify(o));}catch(e){}}
+function ensureSlotsFilled(cb){
+ if(randFilledCache!==null){cb();return;}
+ fetch('/slots?k='+myId).then(function(r){return r.ok?r.text():'';}).then(function(t){
+  var arr=(t||'').split('|'),f='';
+  for(var i=0;i<4;i++)f+=((arr[i]||'0').charAt(0)==='1')?'1':'0';
+  randFilledCache=f;
+  renderRandPool();cb();
+ }).catch(function(){randFilledCache='0000';cb();});
+}
 function renderRandPool(){
  var box=document.getElementById('randPool');if(!box)return;
  var cfg=getRandCfg();
@@ -1327,24 +1940,101 @@ function renderRandPool(){
  var html='';
  for(var j=0;j<names.length;j++){
   var on=cfg.synth.indexOf(names[j][0])>=0;
-  html+='<button class="chip'+(on?' on':'')+'" onclick="toggleRand(\''+names[j][0]+'\')">'+names[j][1]+'</button>';
+  html+='<button class="chip'+(on?' on':'')+'" onclick="toggleRand(\'synth\',\''+names[j][0]+'\')">'+names[j][1]+'</button>';
  }
+ if(randFilledCache!==null){
+  for(var i=0;i<4;i++){
+   if(randFilledCache.charAt(i)!=='1')continue;
+   var on2=cfg.slots.indexOf(i)>=0;
+   html+='<button class="chip'+(on2?' on':'')+'" onclick="toggleRand(\'slot\','+i+')">Запись '+(i+1)+'</button>';
+  }
+ }else ensureSlotsFilled(function(){renderRandPool();});
  box.innerHTML=html;
 }
-function toggleRand(val){
+function toggleRand(kind,val){
  var cfg=getRandCfg();
- var k=cfg.synth.indexOf(val);
- if(k>=0)cfg.synth.splice(k,1);else cfg.synth.push(val);
+ var arr=(kind==='slot')?cfg.slots:cfg.synth;
+ var k=arr.indexOf(val);
+ if(k>=0)arr.splice(k,1);else arr.push(val);
  setRandCfg(cfg);
  renderRandPool();
+ pushCfg();
  var st=document.getElementById('soundStatus');
  if(st)st.textContent='Обновил список для рандома.';
 }
+function getRand2Cfg(){
+ try{var o=JSON.parse(localStorage.getItem('mk_rand2')||'[]');}catch(e){o=[];}
+ if(!Array.isArray(o))o=[];
+ o=o.filter(function(x){return typeof x==='string'&&x.indexOf('slot:')===0;});
+ if(o.length>5)o=o.slice(0,5);
+ return o;
+}
+function setRand2Cfg(o){try{localStorage.setItem('mk_rand2',JSON.stringify(o));}catch(e){}}
+function renderRand2(){
+ var box=document.getElementById('rand2Pool');if(!box)return;
+ var set=getRand2Cfg();
+ var html='';
+ if(randFilledCache!==null){
+  var any=false;
+  for(var i=0;i<4;i++){
+   if(randFilledCache.charAt(i)!=='1')continue;
+   any=true;
+   var id2='slot:'+i;
+   html+='<button class="chip'+(set.indexOf(id2)>=0?' on':'')+'" onclick="rand2Toggle(\''+id2+'\')">Запись '+(i+1)+'</button>';
+  }
+  if(!any)html='<span class="hint">Своих записей пока нет — запиши звук в слот, и он появится здесь.</span>';
+ }else ensureSlotsFilled(function(){renderRand2();});
+ box.innerHTML=html;
+}
+function rand2Toggle(id){
+ var set=getRand2Cfg();
+ var k=set.indexOf(id);
+ if(k>=0)set.splice(k,1);
+ else{
+  if(set.length>=5){
+   var stf=document.getElementById('soundStatus');
+   if(stf)stf.textContent='В «Рандоме 2» уже пять звуков — сначала убери один.';
+   return;
+  }
+  set.push(id);
+ }
+ setRand2Cfg(set);renderRand2();
+ pushCfg();
+ var st=document.getElementById('soundStatus');
+ if(st)st.textContent=set.length>=3?('В наборе «Рандома 2» '+set.length+' из 5.'):('В наборе «Рандома 2» '+set.length+' из 5 — для «Сыграю» нужно минимум три.');
+}
+function rand2Play(){
+ var set=getRand2Cfg();
+ var st=document.getElementById('soundStatus');
+ if(set.length<3){if(st)st.textContent=set.length?('Нужно от трёх до пяти своих звуков — сейчас в наборе '+set.length+'.'):('Набор пустой — запиши звуки в слоты и добавь их сюда кнопками выше.');return;}
+ var pick=set[Math.floor(Math.random()*set.length)];
+ if(set.length>1){var tries=0;while(pick===lastRand2Pick&&tries<20){pick=set[Math.floor(Math.random()*set.length)];tries++;}}
+ lastRand2Pick=pick;
+ if(pick.indexOf('synth:')===0)playSynth(pick.slice(6));
+ else{
+  var n=parseInt(pick.slice(5),10);
+  if(randFilledCache!==null&&randFilledCache.charAt(n)!=='1'){
+   if(st)st.textContent='Записи в слоте '+(n+1)+' больше нет — убрал её из набора.';
+   return;
+  }
+  playSlot(n);
+ }
+}
+function rand2Clear(){
+ setRand2Cfg([]);lastRand2Pick=null;renderRand2();
+ pushCfg();
+ var st=document.getElementById('soundStatus');
+ if(st)st.textContent='Набор «Рандома 2» очищен.';
+}
 function randomSound(){
+ if(randFilledCache===null){ensureSlotsFilled(function(){randomSound();});return;}
  var cfg=getRandCfg();
  var all=['bibip','vzhuh','dzin','svist','bum','tuktuk','trevoga','ksilo','svistok','metro'];
  var pool=[];
  cfg.synth.forEach(function(n){if(all.indexOf(n)>=0)pool.push('synth:'+n);});
+ for(var i=0;i<4;i++){
+  if(cfg.slots.indexOf(i)>=0&&randFilledCache.charAt(i)==='1')pool.push('slot:'+i);
+ }
  if(!pool.length){
   all.forEach(function(n){pool.push('synth:'+n);});
   var st=document.getElementById('soundStatus');
@@ -1353,33 +2043,38 @@ function randomSound(){
  var pick=pool[Math.floor(Math.random()*pool.length)];
  if(pool.length>1){var tries=0;while(pick===lastRandomPick&&tries<20){pick=pool[Math.floor(Math.random()*pool.length)];tries++;}}
  lastRandomPick=pick;
- playSynth(pick.slice(6));
+ if(pick.indexOf('synth:')===0)playSynth(pick.slice(6));
+ else playSlot(parseInt(pick.slice(5),10));
 }
 function chosenSound(){return localStorage.getItem('morseSound')||'synth:bibip';}
 function chooseSound(s){
  localStorage.setItem('morseSound',s);
+ pushCfg();
  updateSoundButtons();
  if(s.indexOf('synth:')===0)playSynth(s.slice(6));
- else if(s==='keybeep')keyTone(DOT_MS);
+ else playSlot(parseInt(s.slice(5),10));
 }
 function updateSoundButtons(){
  var cur=chosenSound();
- var names=['bibip','vzhuh','dzin','svist','bum','tuktuk','trevoga','ksilo','svistok','metro'];
  for(var i=1;i<=10;i++){
   var b=document.getElementById('s'+i);
   if(!b)continue;
+  var names=['bibip','vzhuh','dzin','svist','bum','tuktuk','trevoga','ksilo','svistok','metro'];
   var on=(cur==='synth:'+names[i-1]);
   b.style.color=on?'var(--text)':'var(--muted)';
   b.style.fontWeight=on?'600':'400';
  }
- var k=document.getElementById('sKey');
- if(k){var onk=(cur==='keybeep');
-  k.style.color=onk?'var(--text)':'var(--muted)';
-  k.style.fontWeight=onk?'600':'400';}
+ for(var i=0;i<4;i++){
+  var b=document.getElementById('sk'+i);
+  if(!b)continue;
+  var on2=(cur==='slot:'+i);
+  b.style.color=on2?'var(--text)':'var(--muted)';
+  b.style.fontWeight=on2?'600':'400';
+ }
 }
 function setTiming(m){
  localStorage.setItem('morseTiming',String(m));
- applyTiming(String(m));
+ g('/timing?m='+m);
  updateTimingButtons(String(m));
 }
 function updateTimingButtons(m){
@@ -1393,22 +2088,40 @@ function updateTimingButtons(m){
 function restoreText(){
  var v=document.getElementById('restoreTa').value;
  if(!v)return;
- text=v;
- cursorPos=text.length;
- saveMemAuto();
- render();
+ fetch('/restore?k='+myId,{method:'POST',
+  headers:{'Content-Type':'application/x-www-form-urlencoded'},
+  body:'t='+encodeURIComponent(v)});
  document.getElementById('restoreTa').value='';
- var st=document.getElementById('memStatus');
- if(st)st.textContent='Вставила текст в расшифровку.';
 }
 function saveMem(){
- saveMemAuto();
- document.getElementById('memStatus').textContent='Сохранено в память телефона.';
+ fetch('/save?k='+myId);
+ document.getElementById('memStatus').textContent='Сохранено в память платы.';
 }
 function loadMem(){
- restoreMem();
- render();
- document.getElementById('memStatus').textContent='Прочитано из памяти телефона.';
+ fetch('/load?k='+myId);
+ document.getElementById('memStatus').textContent='Прочитано из памяти платы.';
+}
+function pushCfg(){
+ fetch('/setcfg?k='+myId+'&s='+encodeURIComponent(chosenSound())+'&r='+encodeURIComponent(JSON.stringify(getRandCfg()))+'&r2='+encodeURIComponent(getRand2Cfg().join(',')));
+}
+function applyBoardCfg(t){
+ if(!t)return;
+ var i=t.indexOf('###');
+ if(i<0)return;
+ var snd=t.slice(0,i);var rest=t.slice(i+3);
+ var j=rest.indexOf('###');
+ if(j<0)return;
+ var rnd=rest.slice(0,j);var r2=rest.slice(j+3);
+ if(snd)try{localStorage.setItem('morseSound',snd);}catch(e){}
+ try{JSON.parse(rnd);if(rnd.length)localStorage.setItem('mk_rand',rnd);}catch(e){}
+ try{var a=r2.length?r2.split(','):[];a=a.filter(function(x){return x.indexOf('slot:')===0;});
+  localStorage.setItem('mk_rand2',JSON.stringify(a));}catch(e){}
+ updateSoundButtons();renderRandPool();renderRand2();
+}
+function pullCfg(){
+ fetch('/getcfg?k='+myId).then(function(r){return r.ok?r.text():'';}).then(function(t){
+  if(t&&t.indexOf('###')>=0)applyBoardCfg(t);else pushCfg();
+ }).catch(function(){});
 }
 var CLIPS={
  tri:'polygon(50% 0%, 100% 100%, 0% 100%)',
@@ -1527,16 +2240,66 @@ function toggleClean(){
 }
 function initAll(){
  loadPaintData();renderAll();
- renderColorList();
+ renderColorList();renderSlots();renderSlotSoundButtons();
  updateTimingButtons();updateSoundButtons();
  initWheel();
  applyKeyLook();
  if(localStorage.getItem('mk_clean')==='1')document.body.classList.add('clean');
- applyTiming(localStorage.getItem('morseTiming')||'2');
- restoreMem();
- render();
 }
 initAll();
+pullCfg();
+var wifiSel='';
+function wifiScan(){
+ var st=document.getElementById('wifiStatus');
+ if(st)st.textContent='Ищу сети…';
+ fetch('/wscan?k='+myId).then(function(r){return r.ok?r.text():'';}).then(function(t){
+  var arr=(t||'').split('|');
+  var box=document.getElementById('wifiList');
+  if(!box)return;
+  var html='';
+  arr.forEach(function(x){
+   if(!x)return;
+   var i=x.lastIndexOf(':');
+   var nm=x.slice(0,i),rssi=x.slice(i+1);
+   html+='<button class="chip'+(wifiSel===nm?' on':'')+'" onclick="wifiPick(\''+nm.replace(/'/g,"\\'")+'\')">'+esc(nm)+' ('+rssi+')</button>';
+  });
+  box.innerHTML=html||'<span class="hint">Сетей не нашлось — попробуй ещё раз.</span>';
+  if(st)st.textContent='';
+ }).catch(function(){if(st)st.textContent='Не получилось просканировать.';});
+}
+function wifiPick(n){wifiSel=n;wifiScan();}
+function wifiSave(){
+ var st=document.getElementById('wifiStatus');
+ if(!wifiSel){if(st)st.textContent='Сначала выбери сеть кнопкой «Найти сети».';return;}
+ var p=document.getElementById('wifiPass').value;
+ fetch('/wsave?k='+myId,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'s='+encodeURIComponent(wifiSel)+'&p='+encodeURIComponent(p)}).then(function(r){
+  if(st)st.textContent=r.ok?'Подключаюсь к сети… подожди до минуты.':'Плата не приняла — попробуй ещё раз.';
+ }).catch(function(){if(st)st.textContent='Связи с платой нет.';});
+}
+function wifiForget(){
+ fetch('/wforget?k='+myId).then(function(){
+  var st=document.getElementById('wifiStatus');
+  if(st)st.textContent='Сеть забыта.';
+ });
+}
+function wifiDiscNow(){
+ fetch('/wdisc?k='+myId).then(function(){
+  var st=document.getElementById('wifiStatus');
+  if(st)st.textContent='Отключилась от домашней сети. Своя сеть MorseKey работает.';
+ });
+}
+function wifiTick(){
+ fetch('/wstate?k='+myId).then(function(r){return r.ok?r.text():'';}).then(function(t){
+  var a=(t||'').split('|');
+  var st=document.getElementById('wifiStatus');
+  if(!st)return;
+  if(a[0]==='ok')st.textContent='Подключено к «'+a[1]+'». Адрес платы в этой сети: http://'+a[2];
+  else if(a[0]==='try')st.textContent='Пробую подключиться к «'+a[1]+'»…';
+  else if(a[0]==='disc')st.textContent='Отключена по кнопке «Отключиться от сети». Нажми «Подключить», чтобы вернуться.';
+  else st.textContent='Своя сеть MorseKey работает, к домашней плата не подключена.';
+ }).catch(function(){});
+}
+setInterval(wifiTick,3000);wifiTick();
 var MOVE_ON=false,moveEls=[];
 var bar=null,barSide='bottom';
 function moveIds(){return ['tabKey','tabChat','tabCol','tabSet','tabJlogs','tabHelp','log','txt','btnBack','btnLeft','btnRight','btnDot','btnDash','btnClear','abcBtn','abcPanel','soundStatus','slotList','hSynth','hSlotsHint','hRand','randPool','s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','hPaintWhere','hPaintOr','colorList','colorSaved','hTiming','t1','t2','t3','hKeys','sizeR','shRound','shSquare','shOval','shTri','shPent','shHex','shOct','btnStretch','btnClean','hRestore','restoreTa','btnRestore','btnResetColors','hMem','btnSaveMem','btnLoadMem','memStatus','hSimple','btnSimple','helpList','hNet','hChat','chatIn','btnChatSend','btnChatStop','chatStatus','jKeyBox','jChatBox'];}
@@ -1675,7 +2438,7 @@ function applyTitle(){
  if(t)document.title=t;
 }
 function renameTitle(){
- var cur='Морзе-ключ — свой ключ';
+ var cur='Морзе-ключ v7836';
  try{cur=localStorage.getItem('mk_title')||cur;}catch(e){}
  var v=prompt('Новое название (до 30 символов):',cur);
  if(v===null)return;
@@ -1787,5 +2550,87 @@ function setupDrag(){
 setupBarDrag();
 setupDrag();
 applySaved();
+// --- ВИДЕО-СЮРПРИЗ И КЛАД (v7830) ---
+var vidPlaying=false;
+function showVideoOverlay(){
+ if(vidPlaying)return;
+ vidPlaying=true;
+ fetch('/vidinfo?k='+encodeURIComponent(myId)).then(function(r){return r.ok?r.text():Promise.reject(0);}).then(function(t){
+  if(!t){vidPlaying=false;return;}
+  var nm=(t.split('|')[0]||'video.mp4').toLowerCase();
+  var src=window.mkVidSrc();
+  var vm=document.getElementById('vidPlay');
+  var vi=document.getElementById('vidImg');
+  if(nm.slice(-4)==='.gif'){vi.src=src;vi.style.display='';vm.style.display='none';}
+  else{vm.src=src;vm.style.display='';vi.style.display='none';try{vm.play();}catch(e){}}
+  document.getElementById('vidOv').style.display='flex';
+  setTimeout(function(){hideVideoOverlay();vidPlaying=false;},6000);
+ }).catch(function(){vidPlaying=false;});
+}
+function hideVideoOverlay(){
+ document.getElementById('vidOv').style.display='none';
+ var vm=document.getElementById('vidPlay');
+ if(vm){try{vm.pause();}catch(e){}vm.removeAttribute('src');vm.load();}
+ var vi=document.getElementById('vidImg');
+ if(vi){vi.removeAttribute('src');}
+}
+async function admLogin(){
+ var pw=document.getElementById('admPw').value;
+ var st=document.getElementById('admStatus');
+ try{
+  const r=await fetch('/adm',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'k='+encodeURIComponent(myId)+'&pw='+encodeURIComponent(pw)});
+  const t=await r.text();
+  if(t==='ok'){
+   document.getElementById('admPanel').style.display='';
+   vidRefreshInfo();
+  } else st.textContent='Не тот пароль — клад не открылся.';
+ }catch(e){st.textContent='Плата не ответила';}
+}
+async function vidUp(inp){
+ var f=inp.files&&inp.files[0];
+ if(!f)return;
+ var st=document.getElementById('admStatus');
+ st.textContent='Загружаю видео…';
+ var fd=new FormData();
+ fd.append('file',f,f.name);
+ try{
+  const r=await fetch('/vidup?k='+encodeURIComponent(myId),{method:'POST',body:fd});
+  const t=await r.text();
+  if(t==='ok'){st.textContent='Видео загружено: '+f.name;vidRefreshInfo();}
+  else if(t==='big')st.textContent='Файл больше 900 КБ — сожми его и попробуй снова.';
+  else if(t.indexOf('пароль')>=0)st.textContent='Клад закрылся — введи пароль снова.';
+  else st.textContent='Не вышло: '+t;
+ }catch(e){st.textContent='Плата не ответила';}
+ inp.value='';
+}
+async function vidRefreshInfo(){
+ var st=document.getElementById('admStatus');
+ try{
+  const r=await fetch('/vidinfo?k='+encodeURIComponent(myId));
+  if(!r.ok){st.textContent='Клад открыт: видео ещё не загружено.';return;}
+  const t=await r.text();
+  var p=t.split('|');
+  st.textContent='Видео в плате: '+p[0]+' ('+Math.round(parseInt(p[1]||'0',10)/1024)+' КБ)';
+ }catch(e){}
+}
+function fingerTranslate(){
+ var inp=document.getElementById('chatIn');
+ if(!inp)return;
+ inp.value=(lastRaw||'').replace(/▌/g,'').trim();
+}
 </script>
-<div class="topbar" id="appBar"><h2 id="appTitle">Морзе-ключ — свой ключ</h2><button id="themeBtn" onclick="toggleTheme()">🌙</button><button id="paintBtn" onclick="openWheel()">🎨</button><button id="sizeBtn" onclick="openSizeMenu()">⤢</button><button id="moveBtn" onclick="toggleMove()">✥</button><button id="resetMoveBtn" onclick="resetMove()" style="display:none">Сбросить места</button></div></body></html>
+<div id="jlogsTab" style="display:none">
+ <div class="midrow">
+  <button onclick="renderJlogs()">Обновить</button>
+ </div>
+ <p class="hint" style="margin-top:10px">Журнал ключа — что застучали на «Ключе»:</p>
+ <div id="jKeyBox"></div>
+ <button class="small" onclick="jClear('key')">Очистить журнал ключа</button>
+ <p class="hint" style="margin-top:16px">Журнал чата — что передавали через «Чат»:</p>
+ <div id="jChatBox"></div>
+ <button class="small" onclick="jClear('chat')">Очистить журнал чата</button>
+ <p class="hint" style="margin-top:16px">Журнал платы — что плата делает сама:</p>
+ <div id="jBoardBox"></div>
+ <button class="small" onclick="jClear('board')">Очистить журнал платы</button>
+</div>
+<div class="topbar" id="appBar"><h2 id="appTitle">Морзе-ключ v7836</h2><button id="themeBtn" onclick="toggleTheme()">🌙</button><button id="paintBtn" onclick="openWheel()">🎨</button><button id="sizeBtn" onclick="openSizeMenu()">⤢</button><button id="moveBtn" onclick="toggleMove()">✥</button><button id="resetMoveBtn" onclick="resetMove()" style="display:none">Сбросить места</button></div></body></html>

@@ -1,0 +1,430 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ключ Морзе</title>
+<style>
+body {
+  font-family: sans-serif;
+  background: #3a3a3a;
+  color: #f2f2f2;
+  margin: 0;
+  padding: 16px;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+.topbar h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: normal;
+}
+.topbar button {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid #9a9aa5;
+  background: #1a1a22;
+  color: #9a9aa5;
+  font-size: 14px;
+}
+.keys {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  margin: 20px 0 30px;
+}
+.keys button {
+  width: 42vw;
+  max-width: 160px;
+  height: 140px;
+  border: none;
+  border-radius: 12px;
+  font-size: 42px;
+  color: #ffffff;
+  touch-action: manipulation;
+}
+#dotBtn {
+  background: #2fd415;
+}
+#dashBtn {
+  background: #1558f0;
+}
+.monitor {
+  border: 4px solid #111111;
+  border-radius: 6px;
+  padding: 14px;
+  min-height: 120px;
+}
+#log {
+  font-family: monospace;
+  font-size: 24px;
+  letter-spacing: 3px;
+  min-height: 36px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+#txt {
+  font-size: 20px;
+  margin-top: 10px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+</style></head><body>
+<div class="topbar">
+ <h1 id="sTitle">КЛЮЧ МОРЗЕ</h1>
+ <button onclick="location.href='/'">Новая версия</button>
+</div>
+<div class="keys">
+ <button id="dotBtn" onclick="g('/dot')">&middot;</button>
+ <button id="dashBtn" onclick="g('/dash')">&mdash;</button>
+</div>
+<div class="monitor">
+ <div id="log"></div>
+ <div id="txt"></div>
+</div>
+<script>
+(function(){
+if(window.__mkShim)return;window.__mkShim=true;
+var realFetch=window.fetch?window.fetch.bind(window):null;
+function LS(k,d){try{var v=localStorage.getItem(k);return v===null?d:v;}catch(e){return d;}}
+function LSk(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
+var CODES=[".-","-...",".--","--.","-..",".","...-","--..","..",".---","-.-",".-..","--","-.","---",".--.",".-.","...","-","..-","..-.","....","-.-.","---.","----","--.-","-..-","-.--","..-..","..--",".-.-",".-.-."];
+var LETS=["А","Б","В","Г","Д","Е","Ж","З","И","Й","К","Л","М","Н","О","П","Р","С","Т","У","Ф","Х","Ц","Ч","Ш","Щ","Ь","Ы","Э","Ю","Я","Ъ"];
+var DIG=["-----",".----","..---","...--","....-",".....","-....","--...","---..","----."];
+function decodeMorse(c){
+ for(var i=0;i<CODES.length;i++)if(c===CODES[i])return LETS[i];
+ if(c==="-----")return "0";if(c===".----")return "1";if(c==="..---")return "2";
+ if(c==="...--")return "3";if(c==="....-")return "4";if(c===".....")return "5";
+ if(c==="-....")return "6";if(c==="--...")return "7";if(c==="---..")return "8";if(c==="----.")return "9";
+ if(c===".-.-.-")return ".";if(c==="..--..")return ",";if(c==="-.-.--")return "!";
+ if(c==="-..-.")return "/";if(c==="-....-")return "-";if(c==="-.--.")return "(";
+ if(c==="-.--.-")return ")";if(c===".-..-.")return '"';if(c==="---...")return ":";
+ if(c==="-.-.-.")return ";";if(c==="-...-")return "=";if(c===".-.-.")return "+";
+ if(c===".----.")return "'";
+ return "?";}
+var ENC={};
+(function(){
+ for(var i=0;i<32;i++)ENC[LETS[i]]=CODES[i];
+ var P={".":".-.-.-",",":"..--..","!":"-.-.--","?":"..--..","-":"-....-","/":"-..-.","(":"-.--.",")":"-.--.-",'"':".-..-.",":":"---...",";":"-.-.-.","=":"-...-","+":".-.-.","'":".----."};
+ for(var k in P)ENC[k]=P[k];
+ "0123456789".split("").forEach(function(d,i){ENC[d]=DIG[i];});
+})();
+function encChar(ch){ch=ch.toUpperCase();if(ch==="Ё")ch="Е";return ENC[ch]||"";}
+function encText(s){var out=[],a=Array.from(s);for(var i=0;i<a.length;i++){var c=encChar(a[i]);if(c)out.push(c);}return out.join(" ");}
+function chars(s){return Array.from(s);}
+var S=null;
+function defState(){return {pending:"",codes:"",text:"",cur:0,lastSym:0,secret:"",vidReq:false,earOn:false,level:0};}
+function loadState(){try{S=JSON.parse(LS("mk_mem",""))||defState();}catch(e){S=defState();}
+ if(!S||typeof S!=="object")S=defState();
+ var d=defState();for(var k in d)if(typeof S[k]!==typeof d[k])S[k]=d[k];}
+function saveState(){LSk("mk_mem",JSON.stringify(S));}
+loadState();
+function gaps(){var m=parseInt(LS("morseTiming","2"),10)||2;
+ if(m===1)return[140,420,3000,9000];
+ if(m===3)return[70,210,1300,3800];
+ return[90,270,2000,6000];}
+function insertText(t){
+ var a=chars(S.text);
+ if(S.cur>a.length)S.cur=a.length;
+ var tch=chars(t);
+ a.splice.apply(a,[S.cur,0].concat(tch));
+ S.cur+=tch.length;
+ if(a.length>500){S.text=a.slice(-500).join("");S.cur=chars(S.text).length;}
+ else S.text=a.join("");
+}
+function finishLetter(){
+ if(!S.pending)return;
+ if(S.codes)S.codes+="|";
+ S.codes+=S.pending;
+ var ch=decodeMorse(S.pending);
+ if(ch!=="?"){
+  S.secret+=ch;
+  if(S.secret.length>12)S.secret=S.secret.slice(-12);
+  if(S.secret.indexOf("ПРИВЕТ")>=0&&S.secret.indexOf("ЛЕНЯ")>=0){S.vidReq=true;S.secret="";}
+  jAdd("key","стучали: "+ch);
+ }
+ insertText(ch);
+ S.pending="";
+ saveState();
+}
+function addSymbol(sym){
+ var g=gaps();
+ if(S.lastSym&&Date.now()-S.lastSym>g[2])finishLetter();
+ if(S.pending.length<8)S.pending+=sym;
+ S.lastSym=Date.now();
+}
+function renderLog(){
+ var out=S.codes.split("|").join(" ");
+ if(S.pending){if(out)out+=" ";for(var i=0;i<S.pending.length;i++)out+=(S.pending.charAt(i)==="."?"·":"—");}
+ return out;
+}
+function startMin(){var s=parseInt(LS("mk_start",""),10);if(!s){s=Date.now();LSk("mk_start",String(s));}return s;}
+function minsNow(){return Math.max(0,Math.round((Date.now()-startMin())/60000));}
+function jAdd(w,line){
+ var k="mk_j_"+w,arr=[];try{arr=JSON.parse(LS(k,"[]"))||[];}catch(e){arr=[];}
+ if(!Array.isArray(arr))arr=[];
+ arr.push(minsNow()+" мин: "+line);
+ while(arr.length>40)arr.shift();
+ LSk(k,JSON.stringify(arr));
+}
+function jText(w){try{return (JSON.parse(LS("mk_j_"+w,"[]"))||[]).join("\n");}catch(e){return "";}}
+function jClear(w){LSk("mk_j_"+w,"[]");}
+function chatNames(){var n;try{n=JSON.parse(LS("mk_names",""))||null;}catch(e){n=null;}
+ return (n&&n.length===2)?n:["Место 1","Место 2"];}
+function chatSetName(i,n){var a=chatNames();a[i]=n;LSk("mk_names",JSON.stringify(a));}
+function chatLog(){try{var a=JSON.parse(LS("mk_chatlog","[]"));return Array.isArray(a)?a:[];}catch(e){return [];}}
+function chatPush(line){var a=chatLog();a.push(line);while(a.length>60)a.shift();LSk("mk_chatlog",JSON.stringify(a));}
+function slots(){try{var a=JSON.parse(LS("mk_slots","[null,null,null,null]"));if(!Array.isArray(a)||a.length!==4)return [null,null,null,null];return a;}catch(e){return [null,null,null,null];}}
+function setSlots(a){return LSk("mk_slots",JSON.stringify(a));}
+function vidGet(){try{return JSON.parse(LS("mk_vid",""))||null;}catch(e){return null;}}
+function vidSet(n,d){return LSk("mk_vid",JSON.stringify({n:n,d:d}));}
+var earRun=false,ac=null,ana=null,mdata=null,stream=null,hitOn=false,hitStart=0;
+function earStart(){
+ if(earRun)return;
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
+ navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+  stream=st;
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC){S.earOn=false;saveState();return;}
+  ac=new AC();
+  ana=ac.createAnalyser();ana.fftSize=512;
+  ac.createMediaStreamSource(st).connect(ana);
+  mdata=new Uint8Array(ana.frequencyBinCount);
+  earRun=true;earLoop();
+ }).catch(function(){S.earOn=false;saveState();});
+}
+function earStop(){
+ earRun=false;hitOn=false;
+ if(stream){try{stream.getTracks().forEach(function(t){t.stop();});}catch(e){}}
+ stream=null;S.level=0;
+}
+function earLoop(){
+ if(!earRun||!ana)return;
+ ana.getByteTimeDomainData(mdata);
+ var sum=0;for(var i=0;i<mdata.length;i++){var v=(mdata[i]-128)/128;sum+=v*v;}
+ var rms=Math.sqrt(sum/mdata.length);
+ var lvl=Math.min(1023,Math.round(rms*2500));
+ S.level=Math.round((S.level*2+lvl)/3);
+ var now=Date.now();
+ var loud=S.level>50;
+ if(loud&&!hitOn){hitOn=true;hitStart=now;}
+ if(!loud&&hitOn){hitOn=false;var dur=now-hitStart;
+  if(dur>=15&&dur<1500)addSymbol(dur<170?".":"-");}
+ setTimeout(earLoop,30);
+}
+function resp(body,type,status){return new Response(body,{status:status||200,headers:{"Content-Type":(type||"text/plain")+"; charset=utf-8"}});}
+function txt(s){return resp(s);}
+function notFound(){return resp("","text/plain",404);}
+function parseBodyQ(body){
+ var q={};if(typeof body!=="string")return q;
+ body.split("&").forEach(function(kv){var i=kv.indexOf("=");if(i<0)return;
+  q[decodeURIComponent(kv.slice(0,i).replace(/\+/g," "))]=decodeURIComponent(kv.slice(i+1).replace(/\+/g," "));});
+ return q;
+}
+window.fetch=function(u,opt){
+ try{
+  var url=String(u);
+  if(url.charAt(0)!=="/")return realFetch.apply(null,arguments);
+  var p=url.indexOf("?");
+  var path=p<0?url:url.slice(0,p);
+  var q=p>=0?parseBodyQ(url.slice(p+1)):{};
+  var body=(opt&&opt.body)||null;
+  switch(path){
+   case "/state":{
+    var gg=gaps();
+    if(S.pending&&S.lastSym&&Date.now()-S.lastSym>gg[2])finishLetter();
+    var s=renderLog()+"###"+S.cur+"###"+S.text;
+    if(S.vidReq){S.vidReq=false;saveState();s+="###VIDSHOW";}
+    return Promise.resolve(txt(s));}
+   case "/state_simple":
+    return Promise.resolve(txt(renderLog()+"###"+S.text));
+   case "/dot":
+    addSymbol(".");saveState();return Promise.resolve(txt("ok"));
+   case "/dash":
+    addSymbol("-");saveState();return Promise.resolve(txt("ok"));
+   case "/addspace":{
+    if(S.pending)finishLetter();
+    var a=chars(S.text);
+    if(a.length&&a[a.length-1]!==" "){
+     var at=Math.min(S.cur,a.length);
+     a.splice(at,0," ");S.cur=at+1;
+    }
+    S.text=a.length>500?a.slice(-500).join(""):a.join("");
+    saveState();return Promise.resolve(txt("ok"));}
+   case "/back":{
+    if(S.pending){S.pending=S.pending.slice(0,-1);S.lastSym=Date.now();saveState();return Promise.resolve(txt("ok"));}
+    var b=chars(S.text);
+    if(S.cur>0&&b.length){
+     S.cur--;
+     b.splice(S.cur,1);
+     S.text=b.join("");
+     var gi=S.codes.lastIndexOf("|");
+     S.codes=gi<0?"":S.codes.slice(0,gi);
+     saveState();
+    }
+    return Promise.resolve(txt("ok"));}
+   case "/left":
+    if(S.cur>0){S.cur--;saveState();}
+    return Promise.resolve(txt("ok"));
+   case "/right":
+    if(S.cur<chars(S.text).length){S.cur++;saveState();}
+    return Promise.resolve(txt("ok"));
+   case "/clear":
+    S=defState();saveState();jAdd("board","расшифровка очищена");
+    return Promise.resolve(txt("ok"));
+   case "/vidack":
+    return Promise.resolve(txt("ok"));
+   case "/restore":{
+    var rt="";
+    if(typeof body==="string"){var rq=parseBodyQ(body);rt=rq.t||"";}
+    if(rt)insertText(rt);
+    saveState();return Promise.resolve(txt("ok"));}
+   case "/save":
+    saveState();jAdd("board","память сохранена");
+    return Promise.resolve(txt("ok"));
+   case "/load":
+    return Promise.resolve(txt("ok"));
+   case "/timing":
+    return Promise.resolve(txt("ok"));
+   case "/mic":{
+    var on=q.on==="1";
+    S.earOn=on;saveState();
+    if(on)earStart();else earStop();
+    return Promise.resolve(txt("ok"));}
+   case "/earstate":
+    return Promise.resolve(txt((S.earOn?"1":"0")+"|"+Math.round(S.level)+"|"+(hitOn?"1":"0")));
+   case "/chat":{
+    var t="";
+    if(typeof body==="string"){var qq=parseBodyQ(body);t=qq.t||"";}
+    if(t){
+     t=t.slice(0,60);
+     var big=t.toUpperCase();
+     chatPush("0|"+minsNow()+"|"+encText(big)+"|"+big);
+     jAdd("chat","передано: "+big);
+    }
+    return Promise.resolve(txt("ok"));}
+   case "/chatstop":
+    return Promise.resolve(txt("ok"));
+   case "/jlogs":
+    return Promise.resolve(resp(JSON.stringify({key:jText("key"),chat:jText("chat"),board:jText("board")}),"application/json"));
+   case "/jclear":
+    jClear(q.w||"key");return Promise.resolve(txt("ok"));
+   case "/chatwho":{
+    var n=chatNames();
+    return Promise.resolve(txt("0|1|0|"+n[0]+"|"+n[1]));}
+   case "/chatlog":
+    return Promise.resolve(txt(chatLog().join("\n")));
+   case "/setname":{
+    var i=parseInt(q.i,10)||0;
+    var nm=(q.n||"").slice(0,60).replace(/[|\n\r]/g," ").trim();
+    if(nm)chatSetName(i,nm);
+    return Promise.resolve(txt("ok"));}
+   case "/slots":{
+    var a4=slots(),out="";
+    for(var i2=0;i2<4;i2++){
+     var has=a4[i2]&&a4[i2].d;
+     out+=(i2?"|":"")+(has?("1:"+String(a4[i2].n).replace(/[|\n\r]/g," ")):"0");
+    }
+    return Promise.resolve(txt(out));}
+   case "/audio":{
+    var a5=slots(),s5=a5[parseInt(q.n,10)||0];
+    if(!s5||!s5.d)return Promise.resolve(notFound());
+    var ci=s5.d.indexOf(",");
+    var meta=s5.d.slice(5,ci);
+    var mime=meta.split(";")[0]||"audio/mpeg";
+    var bin=atob(s5.d.slice(ci+1));
+    var u8=new Uint8Array(bin.length);
+    for(var j2=0;j2<bin.length;j2++)u8[j2]=bin.charCodeAt(j2);
+    return Promise.resolve(new Response(new Blob([u8],{type:mime})));}
+   case "/slot":{
+    if(!(body instanceof FormData))return Promise.resolve(txt("err"));
+    var f=body.get("f");
+    if(!f)return Promise.resolve(txt("err"));
+    return new Promise(function(res){
+     var fr=new FileReader();
+     fr.onload=function(){
+      var a6=slots();
+      a6[parseInt(q.n,10)||0]={n:String(f.name||"запись").replace(/[|\n\r]/g," ").slice(0,60),d:String(fr.result)};
+      var ok6=setSlots(a6);
+      res(txt(ok6?"ok":"big"));
+     };
+     fr.onerror=function(){res(txt("err"));};
+     fr.readAsDataURL(f);
+    });}
+   case "/getcfg":
+    return Promise.resolve(txt(""));
+   case "/setcfg":
+    return Promise.resolve(txt("ok"));
+   case "/wscan":
+    return Promise.resolve(txt(""));
+   case "/wsave":
+    return Promise.resolve(txt("ok"));
+   case "/wforget":
+    return Promise.resolve(txt("ok"));
+   case "/wdisc":
+    return Promise.resolve(txt("ok"));
+   case "/wstate":
+    return Promise.resolve(txt("idle|"));
+   case "/adm":{
+    var pw="";
+    if(typeof body==="string"){var qq2=parseBodyQ(body);pw=qq2.pw||"";}
+    if(pw==="678954"){jAdd("board","клад открыт");return Promise.resolve(txt("ok"));}
+    return Promise.resolve(txt("нет"));}
+   case "/vidinfo":{
+    var v=vidGet();
+    if(!v)return Promise.resolve(notFound());
+    return Promise.resolve(txt(String(v.n)+"|"+Math.round(String(v.d).length*3/4)));}
+   case "/vidup":{
+    if(!(body instanceof FormData))return Promise.resolve(txt("err"));
+    var f2=body.get("file");
+    if(!f2)return Promise.resolve(txt("err"));
+    if(f2.size>921600)return Promise.resolve(txt("big"));
+    return new Promise(function(res){
+     var fr2=new FileReader();
+     fr2.onload=function(){
+      var ok7=vidSet(String(f2.name||"video.mp4").replace(/[|\n\r]/g," ").slice(0,60),String(fr2.result));
+      if(ok7)jAdd("board","видео загружено: "+f2.name);
+      res(txt(ok7?"ok":"big"));
+     };
+     fr2.onerror=function(){res(txt("err"));};
+     fr2.readAsDataURL(f2);
+    });}
+  }
+ }catch(e){}
+ return realFetch.apply(null,arguments);
+};
+window.mkVidSrc=function(){var v=vidGet();return v?String(v.d):"";};
+window.mkAutoHint=function(){
+ var st=document.getElementById("wifiStatus");
+ if(st)st.textContent="Автоподключение работает на самой плате. На сайте сеть не нужна — всё уже включено.";
+};
+jAdd("board","сайт открыт");
+})();
+</script>
+<script>
+var myId=localStorage.getItem('mk_id');
+if (!myId) { myId = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); localStorage.setItem('mk_id', myId); }
+var last='q';
+function g(u) { fetch(u + (u.indexOf('?') < 0 ? '?k=' + myId : '&k=' + myId)); }
+async function refresh() {
+  try {
+    const r = await fetch('/state_simple?k=' + myId);
+    if (!r.ok) { log.textContent = 'Попросите кого-то освободить место для вас'; return; }
+    const t = await r.text();
+    const i = t.indexOf('###');
+    const v1 = t.slice(0, i), v2 = t.slice(i + 3);
+    if (v1 !== last) {
+      last = v1;
+      log.textContent = v1 || 'Здесь появится морзянка…';
+    }
+    txt.textContent = v2 || 'А здесь — расшифровка';
+  } catch (e) {}
+}
+setInterval(refresh, 700);
+refresh();
+(function(){var t=null;try{t=localStorage.getItem('mk_title');}catch(e){}if(t){var h=document.getElementById('sTitle');if(h)h.textContent=t;document.title=t;}})();
+</script></body></html>
