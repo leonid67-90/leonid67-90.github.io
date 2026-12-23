@@ -1,7 +1,7 @@
 
 <!DOCTYPE html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Морзе-ключ v7852</title>
+<title>Морзе-ключ v7854</title>
 <style>
 :root {
   --bg: #eef0f4;
@@ -1127,7 +1127,7 @@ window.fetch=function(u,opt){
    case "/adm":{
     var pw="";
     if(typeof body==="string"){var qq2=parseBodyQ(body);pw=qq2.pw||"";}
-    if(pw==="Зяка"){jAdd("board","клад открыт");return Promise.resolve(txt("ok"));}
+    if(vaultOk(pw)){jAdd("board","клад открыт");return Promise.resolve(txt("ok"));}
     return Promise.resolve(txt("нет"));}
    case "/vidinfo":{
     var v=vidGet();
@@ -2478,7 +2478,7 @@ function applyTitle(){
  if(t)document.title=t;
 }
 function renameTitle(){
- var cur='Морзе-ключ v7852';
+ var cur='Морзе-ключ v7854';
  try{cur=LSG('mk_title')||cur;}catch(e){}
  var v=prompt('Новое название (до 30 символов):',cur);
  if(v===null)return;
@@ -2614,10 +2614,18 @@ function hideVideoOverlay(){
  var vi=document.getElementById('vidImg');
  if(vi){vi.removeAttribute('src');}
 }
+function vaultOk(pw){
+ pw=(pw||'').replace(/\s+/g,'');
+ if(/^[зЗ][яЯ][кК][аА]$/.test(pw))return true;
+ var n=pw.replace(/[\u2014\u2013_-]/g,'-');
+ if(n==='67-90')return true;
+ if(n.replace(/[-]/g,'')==='6790')return true;
+ return false;
+}
 function admLogin(){
  var pw=document.getElementById('admPw').value||'';
  var st=document.getElementById('admStatus');
- if(pw==='Зяка'){
+ if(vaultOk(pw)){
   document.getElementById('admPanel').style.display='';
   document.getElementById('admPw').value='';
   vidRefreshInfo();
@@ -2662,6 +2670,31 @@ function fingerTranslate(){
  if(!inp)return;
  inp.value=(lastRaw||'').replace(/▌/g,'').trim();
 }
+(function(){
+ var KD=['Period','NumpadDecimal'];
+ var KM=['Minus','NumpadSubtract'];
+ function kbdFlash(id){
+  var el=document.getElementById(id);
+  if(!el)return;
+  el.style.transform='scale(.94)';
+  setTimeout(function(){el.style.transform='';},120);
+ }
+ document.addEventListener('keydown',function(e){
+  if(e.repeat)return;
+  var t=e.target;
+  if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;
+  var c=e.code||'',k=e.key||'';
+  if(KD.indexOf(c)>=0||k==='.'){
+   if(!painting())g('/dot');
+   kbdFlash('btnDot');
+   e.preventDefault();
+  }else if(KM.indexOf(c)>=0||k==='-'||k==='_'){
+   if(!painting())g('/dash');
+   kbdFlash('btnDash');
+   e.preventDefault();
+  }
+ });
+})();
 </script>
 <div id="jlogsTab" style="display:none">
  <div class="midrow">
@@ -2677,7 +2710,7 @@ function fingerTranslate(){
  <div id="jBoardBox"></div>
  <button class="small" onclick="jClear('board')">Очистить журнал платы</button>
 </div>
-<div class="topbar" id="appBar"><h2 id="appTitle">Морзе-ключ v7852</h2><button id="themeBtn" onclick="toggleTheme()">🌙</button><button id="paintBtn" onclick="openWheel()">🎨</button><button id="sizeBtn" onclick="openSizeMenu()">⤢</button><button id="moveBtn" onclick="toggleMove()">✥</button><button id="resetMoveBtn" onclick="resetMove()" style="display:none">Сбросить места</button></div>
+<div class="topbar" id="appBar"><h2 id="appTitle">Морзе-ключ v7854</h2><button id="themeBtn" onclick="toggleTheme()">🌙</button><button id="paintBtn" onclick="openWheel()">🎨</button><button id="sizeBtn" onclick="openSizeMenu()">⤢</button><button id="moveBtn" onclick="toggleMove()">✥</button><button id="resetMoveBtn" onclick="resetMove()" style="display:none">Сбросить места</button></div>
 <div id="mcTab" style="display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:#000;z-index:9990">
  <div id="mcBar" style="position:absolute;left:0;top:0;right:0;height:34px;background:#111;z-index:2;display:flex;align-items:center;justify-content:space-between;padding:0 10px;color:#fff;font-size:14px;box-sizing:border-box">
   <span>&#127918; Minecraft</span>
